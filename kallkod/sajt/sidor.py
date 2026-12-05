@@ -370,8 +370,10 @@ def model_page(data, m, lang, similar):
             f'<div class="kpi"><b>{pr}</b><span>{L["kPrice"](row["year"])}{thin_mark(lang) if row.get("thin") else ""}</span></div>'
             f'<div class="kpi"><b>{new_kpi[0]}</b><span>{new_kpi[1]}</span></div>'
             f'<div class="kpi"><b><span class="grade {row["grade"]}">{row["grade"]}</span></b><span>{L["kGrade"]} ({row["year"]})</span></div></div>')
-    rows = "".join(f'<tr><td>{r["year"]}{thin_mark(lang) if r.get("thin") else ""}</td><td>{esc(", ".join(r["version"]))}</td><td class="num">{kr(r["price"], lang)}</td>'
-                   f'<td class="num"><b>{kr(r["month"], lang)}</b></td><td><span class="grade {r["grade"]}" aria-label="{L["cGrade"]} {r["grade"]}">{r["grade"]}</span></td></tr>'
+    # månadskostnad och betyg först efter årsmodellen, så att de syns utan att man scrollar tabellen i sidled på mobilen; versionen sist
+    rows = "".join(f'<tr><td>{r["year"]}{thin_mark(lang) if r.get("thin") else ""}</td><td class="num"><b>{kr(r["month"], lang)}</b></td>'
+                   f'<td><span class="grade {r["grade"]}" aria-label="{L["cGrade"]} {r["grade"]}">{r["grade"]}</span></td><td class="num">{kr(r["price"], lang)}</td>'
+                   f'<td>{esc(", ".join(r["version"]))}</td></tr>'
                    for r in m["rows"])
     parts = [("dep", L["dep"], row["dep"]), ("fuel", L["fuelc"], row["fuel"]), ("svc", L["svc"], row["svc"]), ("ins", L["ins"], row["ins"]), ("tax", L["tax"], row["tax"])]
     tot = sum(v for _, _, v in parts) or 1
@@ -380,8 +382,8 @@ def model_page(data, m, lang, similar):
     body = [crumbs(path, lang, [("CarDep", P["home"][lang]), (t["cars"], P["cars"][lang]), (name, None)]),
             f'<section class="hero"><div><h1>{esc(L["h1"](name))}</h1><p class="lead">{esc(L["lead"](name, row["year"], mo, ""))}</p>{kpis}'
             f'<div class="btns"><a class="btn" href="{app_link}">{L["cta"]}</a><a class="btn ghost" href="{cars_link}#{m["type"].lower()}">{esc(L["ctaAll"](t["typePl"][m["type"]]))}</a></div></div>{figure}</section>',
-            f'<h2>{L["hCost"]}</h2><div class="tblwrap" tabindex="0" role="region" aria-label="{L["hCost"]}"><table class="tbl"><thead><tr><th>{L["cYear"]}</th><th>{L["cVer"]}</th><th class="num">{L["cPrice"]}</th>'
-            f'<th class="num">{L["cMonth"]}</th><th>{L["cGrade"]}</th></tr></thead><tbody>{rows}</tbody></table></div><p class="small muted">{esc(sc)}</p>'
+            f'<h2>{L["hCost"]}</h2><div class="tblwrap" tabindex="0" role="region" aria-label="{L["hCost"]}"><table class="tbl"><thead><tr><th>{L["cYear"]}</th><th class="num">{L["cMonth"]}</th><th>{L["cGrade"]}</th>'
+            f'<th class="num">{L["cPrice"]}</th><th style="min-width:11em">{L["cVer"]}</th></tr></thead><tbody>{rows}</tbody></table></div><p class="small muted">{esc(sc)}</p>'
             + (f'<p class="small muted">{thin_mark(lang)} {esc(L["thinNote"])}</p>' if any(r.get("thin") for r in m["rows"]) else ""),
             f'<h3>{esc(L["hSplit"](row["year"]))}</h3><div class="split" aria-hidden="true">{split}</div><ul class="legend">{legend}</ul>']
     if m.get("lease"):
@@ -750,10 +752,11 @@ def rankings(data, lang):
 
     def table(rows, label):
         trs = "".join(f'<tr><td class="num">{i + 1}</td><td><a href="{rel(path, car_path(m["id"], lang))}">{esc(full_name(m, lang))}</a></td>'
-                      f'<td>{esc(", ".join(r["version"]))}</td><td class="num">{kr(r["price"], lang)}</td><td class="num"><b>{kr(r["month"], lang)}</b></td>'
-                      f'<td><span class="grade {r["grade"]}">{r["grade"]}</span></td></tr>' for i, (m, r) in enumerate(rows))
-        return (f'<div class="tblwrap" tabindex="0" role="region" aria-label="{esc(label)}"><table class="tbl"><thead><tr><th class="num">{L["rank"]}</th><th>{L["car"]}</th><th>{L["ver"]}</th>'
-                f'<th class="num">{L["price"]}</th><th class="num">{L["month"]}</th><th>{L["grade"]}</th></tr></thead><tbody>{trs}</tbody></table></div>')
+                      f'<td class="num"><b>{kr(r["month"], lang)}</b></td><td><span class="grade {r["grade"]}">{r["grade"]}</span></td>'
+                      f'<td class="num">{kr(r["price"], lang)}</td><td>{esc(", ".join(r["version"]))}</td></tr>' for i, (m, r) in enumerate(rows))
+        # månadskostnad och betyg direkt efter bilen, så att de syns på mobilen utan att man scrollar tabellen i sidled
+        return (f'<div class="tblwrap" tabindex="0" role="region" aria-label="{esc(label)}"><table class="tbl"><thead><tr><th class="num">{L["rank"]}</th><th>{L["car"]}</th>'
+                f'<th class="num">{L["month"]}</th><th>{L["grade"]}</th><th class="num">{L["price"]}</th><th style="min-width:11em">{L["ver"]}</th></tr></thead><tbody>{trs}</tbody></table></div>')
 
     def rows_for(year, pred=lambda m, r: True):
         out = []
