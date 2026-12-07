@@ -16,6 +16,17 @@ Källkoden ligger i mappen `kallkod/` i repot Casa-Spel, och den färdiga sajten
 3. Har du ändrat loggan, lagt till en modell eller bytt ett foto: skapa ikoner och delningsbilder (kräver Pillow, `pip install pillow`) med `python3 verktyg/bilder.py` och bygg igen.
 4. Committa och pusha repot, till exempel med GitHub Desktop.
 
+## Publicera på cardep.se (Lovable)
+
+cardep.se ligger hos Lovable, i projektet "Project Seedling Migration", som är kopplat till repot `zackmatteo06-droid/project-seedling-migration`. Lovable serverar de byggda sidorna som de är: sidorna ligger i `src/site/` och bilder, css och js i `public/`.
+
+1. Bygg som vanligt (`python3 bygg.py`, eller `./bygg_och_publicera.sh` för GitHub Pages).
+2. För över sajten till en lokal kopia av Lovable-repot: `python3 publicera_lovable.py ../../cardep-lovable`.
+3. Committa och pusha Lovable-repot. Ändringen dyker upp i Lovable-editorn.
+4. Klicka **Publish** i Lovable för att lägga ut den på cardep.se.
+
+Ändra inte sidorna direkt i Lovable. För in ändringen i källkoden här i stället, annars skrivs den över nästa gång.
+
 En schemalagd uppgift förbättrar CarDep varje natt på grenen `cardep-forbattringar` och samlar ändringarna i en pull request. Granska den och klicka **Merge** när du vill att ändringarna ska ut.
 
 ## Inställningar i sajt.json

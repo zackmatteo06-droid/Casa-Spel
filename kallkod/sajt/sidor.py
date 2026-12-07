@@ -46,7 +46,7 @@ T = {
   "footNote": "CarDep är en oberoende jämförelsetjänst. Priser och kostnader är beräkningar utifrån annonsdata och uppskattningar, inte offerter.",
   "updated": "Uppdaterad", "adData": "annonsdata okt 2026",
   "tagline": "Vad kostar bilen egentligen per månad?",
-  "siteDesc": "Jämför vad 189 bilmodeller kostar per månad med värdeminskning, drivmedel, service, försäkring och skatt. Begagnat- och nypriser från svenska annonser, och ett prisvärdhetsbetyg från A till E.",
+  "siteDesc": "Vad kostar en bil i månaden? Jämför nya och begagnade bilar med CarDeps gratis bilkalkylator: värdeminskning, drivmedel, skatt, försäkring och service.",
   "fuel": {"E": "El", "P": "Laddhybrid", "H": "Hybrid", "B": "Bensin", "D": "Diesel"},
   "type": {"SUV": "SUV", "Kombi": "Kombi", "Sedan": "Sedan", "Halvkombi": "Halvkombi", "Sportbil": "Sportbil"},
   "typePl": {"SUV": "SUV:ar", "Kombi": "kombibilar", "Sedan": "sedaner", "Halvkombi": "halvkombi", "Sportbil": "sportbilar"},
@@ -59,7 +59,7 @@ T = {
   "footNote": "CarDep is an independent comparison service. Prices and costs are calculations based on ad data and estimates, not quotes.",
   "updated": "Updated", "adData": "ad data Oct 2026",
   "tagline": "What does the car really cost per month?",
-  "siteDesc": "Compare what 189 car models cost per month in Sweden: depreciation, fuel, servicing, insurance and tax. Used and new prices from Swedish ads, and a value grade from A to E.",
+  "siteDesc": "What does a car cost per month in Sweden? Compare new and used cars with CarDep's free car cost calculator: depreciation, fuel, tax, insurance and servicing.",
   "fuel": {"E": "Electric", "P": "Plug-in hybrid", "H": "Hybrid", "B": "Petrol", "D": "Diesel"},
   "type": {"SUV": "SUV", "Kombi": "Estate", "Sedan": "Sedan", "Halvkombi": "Hatchback", "Sportbil": "Sports car"},
   "typePl": {"SUV": "SUVs", "Kombi": "estates", "Sedan": "sedans", "Halvkombi": "hatchbacks", "Sportbil": "sports cars"},
@@ -159,7 +159,6 @@ def topbar(path, lang, alt_path, current=None):
 def footer(path, lang):
     t = T[lang]
     links = "".join(f'<a href="{rel(path, P[k][lang])}">{t[k]}</a>' for k in ("about", "method", "lease", "privacy", "terms", "credits"))
-    links += f'<a href="{esc(CFG["kontakt_url"])}" rel="noopener">{t["contact"]}</a>'
     if CFG.get("telefon"):
         links += f'<a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>'
     return f"""<footer class="foot gut"><div class="shell">
@@ -310,8 +309,8 @@ def year_span(o, m, lang):
 
 # ---------- modellsida ----------
 L_MODEL = {
- "sv": {"h1": lambda n: f"Vad kostar en {n} per månad?", "title": lambda n: f"{n}: månadskostnad, begagnatpriser och vanliga fel | CarDep",
-        "desc": lambda n, y, mo, p: f"Vad kostar en {n} per månad? En {n} från {y} kostar cirka {mo} i månaden allt inräknat, och kostar cirka {p} att köpa. Se begagnatpriser, motorer och vanliga fel.",
+ "sv": {"h1": lambda n: f"Vad kostar en {n} per månad?", "title": lambda n: f"{n} – kostnad per månad, pris och vanliga fel | CarDep",
+        "desc": lambda n, y, mo, p: f"Vad kostar en {n} per månad? Cirka {mo}/mån allt inräknat för en {y}:a (köppris ca {p}). Se begagnatpriser, motorer och vanliga fel.",
         "lead": lambda n, y, mo, sc: f"En {n} från {y} kostar cirka {mo} i månaden, allt inräknat. {sc}",
         "kMonth": lambda y: f"per månad, årsmodell {y}", "kPrice": lambda y: f"pris, årsmodell {y}", "kNew": "nypris från", "kLast": "senaste nypris",
         "kGrade": "prisvärdhetsbetyg", "cta": "Räkna på din egen situation", "ctaAll": lambda t: f"Alla {t}",
@@ -737,12 +736,12 @@ def rankings(data, lang):
     path, alt = P["rank"][lang], P["rank"]["en" if lang == "sv" else "sv"]
     now = data["now"]
     used_year = now - 3
-    L = {"sv": {"h1": "Topplistor", "lead": f"Bilarna som kostar minst per månad, och de som ger mest bil för pengarna. Listorna gäller bilar från {used_year}, alltså tre år gamla, och nya bilar.",
+    L = {"sv": {"h1": "Billigaste bilen att äga – topplistor per månad", "lead": f"Vilken bil är billigast att äga? Här jämför du beräknad månadskostnad, inte bara inköpspris. Listorna visar bilar från {used_year}, alltså tre år gamla, och nya bilar. Resultatet beror på utförande, körsträcka och hur länge du äger bilen.",
                 "cheap": lambda k: f"Billigast att äga: {k}", "ev": f"Billigaste elbilarna från {used_year}", "value": f"Mest prisvärda bilarna från {used_year}",
                 "new": "Billigaste nya bilarna", "rank": "Plats", "car": "Bil", "ver": "Version", "price": "Pris", "month": "Per månad", "grade": "Betyg",
                 "valueNote": "Prisvärdhetsbetyget väger månadskostnaden mot kvalitet, säkerhet, komfort, utrymme och prestanda.",
-                "title": "Topplistor: billigaste bilarna att äga per månad | CarDep",
-                "desc": f"Vilka bilar kostar minst per månad? Topplistor över de billigaste SUV:arna, kombibilarna, elbilarna och nya bilarna att äga, och de mest prisvärda bilarna."},
+                "title": "Billigaste bilen att äga – jämför månadskostnad | CarDep",
+                "desc": "Vilken bil är billigast att äga? Jämför månadskostnad för SUV, kombi, elbil och ny bil med värdeminskning, drivmedel, försäkring, skatt och service."},
          "en": {"h1": "Rankings", "lead": f"The cars that cost least per month, and the ones that give the most car for the money. The lists cover {used_year} cars, three years old, and new cars.",
                 "cheap": lambda k: f"Cheapest to own: {k}", "ev": f"Cheapest electric cars from {used_year}", "value": f"Best value cars from {used_year}",
                 "new": "Cheapest new cars", "rank": "Rank", "car": "Car", "ver": "Version", "price": "Price", "month": "Per month", "grade": "Grade",
@@ -824,7 +823,7 @@ def about(data, lang):
                 f'och CarDep själv samlar inte in något om besökarna. Webbhotellet räknar besök, se <a href="{rel(path, P["privacy"]["sv"])}">integritetspolicyn</a>.</p>'
                 f'<h2>Begränsningar</h2><p>Siffrorna är beräkningar och uppskattningar, inte offerter. Verkliga priser beror på miltal, skick, utrustning och var du köper bilen. '
                 f'Kontrollera alltid bilen och priset innan du köper.</p>'
-                f'<h2>Kontakt</h2><p>Hittar du ett fel eller saknar du en bil? Ring eller sms:a <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>, eller <a href="{c}" rel="noopener">skriv till oss på GitHub</a>. '
+                f'<h2>Kontakt</h2><p>Hittar du ett fel eller saknar du en bil? Ring eller sms:a <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>. '
                 f'Koden till webbplatsen finns öppet på <a href="{src}" rel="noopener">GitHub</a>.</p>')
         return prose_page("sv", "about", "Om CarDep | CarDep", "CarDep är en oberoende tjänst som visar vad bilar kostar per månad i Sverige, utan reklam och utan affiliatelänkar.", "Om CarDep", body)
     body = (f'<p class="lead">CarDep shows what a car really costs per month, not just what it costs to buy.</p>'
@@ -836,7 +835,7 @@ def about(data, lang):
             f'and CarDep itself collects nothing about visitors. The host counts visits, see the <a href="{rel(path, P["privacy"]["en"])}">privacy policy</a>.</p>'
             f'<h2>Limitations</h2><p>The numbers are calculations and estimates, not quotes. Real prices depend on mileage, condition, equipment and where you buy. '
             f'Always check the car and the price before you buy.</p>'
-            f'<h2>Contact</h2><p>Found a mistake or missing a car? Call or text <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>, or <a href="{c}" rel="noopener">write to us on GitHub</a>. '
+            f'<h2>Contact</h2><p>Found a mistake or missing a car? Call or text <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>. '
             f'The code for the site is openly available on <a href="{src}" rel="noopener">GitHub</a>.</p>')
     return prose_page("en", "about", "About CarDep | CarDep", "CarDep is an independent service that shows what cars cost per month in Sweden, with no ads and no affiliate links.", "About CarDep", body)
 
@@ -858,7 +857,7 @@ def privacy(lang):
                 f'<h2>Webbhotellet och besöksstatistik</h2><p>Webbplatsen cardep.se ligger hos <a href="https://lovable.dev" rel="noopener">Lovable</a>. Lovable lägger till ett eget skript på varje sida som räknar besök. Det sätter kakan <code>session-id</code> med ett slumpat id som gäller i 30 minuter, och skickar till Lovable vilka sidor du visar, vilken sida du kom ifrån, webbläsare och språk, och hur snabbt sidan laddades. Som alla webbservrar registrerar Lovable också tekniska uppgifter, till exempel IP-adress, för säkerhet och drift. Lovable behandlar uppgifterna enligt <a href="https://lovable.dev/privacy" rel="noopener">sin integritetspolicy</a>. Vi ser bara sammanställd statistik, till exempel antal besök, och kan inte koppla den till dig. Vill du slippa kakan kan du blockera kakor för cardep.se i webbläsaren; sidan fungerar ändå.</p><p>En kopia av webbplatsen finns också hos GitHub Pages, som drivs av GitHub, Inc. i USA. Där sätts inga kakor, men GitHub registrerar tekniska uppgifter enligt <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHubs integritetspolicy</a>.</p>'
                 f'<h2>Typsnitt och länkar</h2><p>Typsnitten ligger på samma server som sidan, så inga uppgifter skickas till Google eller andra tredje parter när du visar CarDep. '
                 f'Länkar till andra webbplatser, till exempel källor och fotografernas sidor, öppnas först när du klickar på dem.</p>'
-                f'{chat}<h2>Dina rättigheter</h2><p>Eftersom vi själva inte sparar personuppgifter om dig finns det normalt inget hos oss att lämna ut eller radera. Frågor om besöksstatistiken kan du också ställa direkt till Lovable på <a href="mailto:privacy@lovable.dev">privacy@lovable.dev</a>. Har du frågor kan du ringa <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a> eller <a href="{c}" rel="noopener">kontakta oss på GitHub</a>. Du kan också vända dig till <a href="https://www.imy.se" rel="noopener">Integritetsskyddsmyndigheten (IMY)</a>.</p>')
+                f'{chat}<h2>Dina rättigheter</h2><p>Eftersom vi själva inte sparar personuppgifter om dig finns det normalt inget hos oss att lämna ut eller radera. Frågor om besöksstatistiken kan du också ställa direkt till Lovable på <a href="mailto:privacy@lovable.dev">privacy@lovable.dev</a>. Har du frågor kan du ringa <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>. Du kan också vända dig till <a href="https://www.imy.se" rel="noopener">Integritetsskyddsmyndigheten (IMY)</a>.</p>')
         return prose_page("sv", "privacy", "Integritetspolicy | CarDep", "Vilka uppgifter som hanteras när du besöker CarDep: besöksstatistik hos webbhotellet, cache på din enhet och AI-chatten.", "Integritetspolicy", body)
     chat = (f'<h2>The AI chat</h2><p>{"The chat is switched on." if chat_on else "When the chat is switched on, the following applies."} Your question and what you see in the calculator at that moment '
             f'(your settings and the cars in the list) are sent to CarDep\'s server and on to Anthropic, which provides the AI model Claude, so that an answer can be written. '
@@ -870,7 +869,7 @@ def privacy(lang):
             f'<h2>Hosting and visitor statistics</h2><p>The site cardep.se is hosted by <a href="https://lovable.dev" rel="noopener">Lovable</a>. Lovable adds its own script to every page that counts visits. It sets the cookie <code>session-id</code> with a random id that lasts 30 minutes, and sends Lovable which pages you view, which page you came from, your browser and language, and how fast the page loaded. Like all web servers, Lovable also records technical data such as your IP address for security and operations. Lovable processes the data under <a href="https://lovable.dev/privacy" rel="noopener">its privacy policy</a>. We only see combined statistics, such as the number of visits, and cannot link them to you. To avoid the cookie, block cookies for cardep.se in your browser; the site still works.</p><p>A copy of the site is also on GitHub Pages, run by GitHub, Inc. in the USA. It sets no cookies, but GitHub records technical data under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub\'s privacy statement</a>.</p>'
             f'<h2>Fonts and links</h2><p>The fonts are on the same server as the site, so nothing is sent to Google or other third parties when you view CarDep. '
             f'Links to other sites, such as sources and photographers\' pages, only open when you click them.</p>'
-            f'{chat}<h2>Your rights</h2><p>As we do not ourselves store personal information about you, there is normally nothing for us to hand over or delete. Questions about the visitor statistics can also go straight to Lovable at <a href="mailto:privacy@lovable.dev">privacy@lovable.dev</a>. If you have questions, call <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a> or <a href="{c}" rel="noopener">contact us on GitHub</a>. You can also contact the Swedish Authority for Privacy Protection, <a href="https://www.imy.se/en/" rel="noopener">IMY</a>.</p>')
+            f'{chat}<h2>Your rights</h2><p>As we do not ourselves store personal information about you, there is normally nothing for us to hand over or delete. Questions about the visitor statistics can also go straight to Lovable at <a href="mailto:privacy@lovable.dev">privacy@lovable.dev</a>. If you have questions, call <a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>. You can also contact the Swedish Authority for Privacy Protection, <a href="https://www.imy.se/en/" rel="noopener">IMY</a>.</p>')
     return prose_page("en", "privacy", "Privacy policy | CarDep", "What data is handled when you visit CarDep: visitor statistics at the host, the cache on your device and the AI chat.", "Privacy policy", body)
 
 

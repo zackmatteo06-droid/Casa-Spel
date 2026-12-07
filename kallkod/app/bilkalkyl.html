@@ -12,7 +12,7 @@
   --glass:#6f8696; --glass-hi:#c6d3dc; --tyre:#1b2220; --hub:#c9d0cc; --gsh-o:.18;
   --c-dep:#0f6b52; --c-fuel:#d08a1f; --c-svc:#7f8c86; --c-ins:#4f7cc4; --c-tax:#9a5bb0; --c-cap:#b5654a; --c-run:#5f7895;
   --shadow:0 14px 40px rgba(16,28,22,.16);
-  --f-display:"Archivo",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --f-display:"Archivo",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1311; --surface:#161d1a; --tile:#1d2522; --tile-hi:#27312d; --ink:#e4eae6; --muted:#93a19a; --line:#29332e;
@@ -31,7 +31,7 @@
 
 *{box-sizing:border-box}
 html:has(dialog[open]){overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -78,8 +78,8 @@ button{font:inherit;color:inherit}
 /* Intro */
 .intro .shell{padding-block:30px 4px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
 .intro h1{font:800 clamp(1.75rem,3.8vw,2.6rem)/1.06 var(--f-display);letter-spacing:-.025em;margin:0;max-width:20ch;text-wrap:balance}
-.intro p{margin:10px 0 0;color:var(--muted);max-width:60ch}
-.proto{font:500 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);padding:4px 8px;border-radius:4px;white-space:nowrap}
+.intro p{margin:12px 0 0;color:var(--muted);max-width:56ch;font-size:1.05rem}.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;font-size:.9rem;font-weight:500}.facts li{display:flex;align-items:center;gap:7px}.facts li::before{content:"";width:16px;height:16px;flex:none;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M4.8 8.2l2.1 2.1 4.3-4.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M4.8 8.2l2.1 2.1 4.3-4.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.proto{display:inline-flex;align-items:center;gap:8px;font:500 .78rem var(--f-body);color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}.proto::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
 
 /* Huvudyta */
 main .shell{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;padding-block:22px 44px}
@@ -529,8 +529,9 @@ table.mkt tr.on th,table.mkt tr.on td{font-weight:600}
 <section class="intro gut" aria-labelledby="introH">
   <div class="shell">
     <div>
-      <h1 id="introH" data-t="h1">Vad kostar bilen egentligen per månad?</h1>
+      <h1 id="introH" data-t="h1">Vad kostar en bil i månaden?</h1>
       <p data-t="intro">Ange vad du vill lägga. All data är anpassad för den svenska marknaden.</p>
+      <ul class="facts"><li data-t="fact1">Verkliga annonspriser</li><li data-t="fact2">Alla kostnader inräknade</li><li data-t="fact3">Prisvärdhet A–E</li></ul>
     </div>
     <span class="proto" data-t="proto">Svensk marknad · annonsdata okt 2026</span>
   </div>
@@ -688,8 +689,8 @@ const T={
 sv:{
  langBtn:"EN",langAria:"Switch to English",
  searchPh:"Sök modell",searchPhS:"Sök",searchAria:"Sök bilmodell",searchList:"Sökförslag",
- h1:"Vad kostar bilen egentligen per månad?",
- intro:"Ange vad du vill lägga. Vi jämför nya och begagnade bilar med verkliga annonspriser och dagens bränslepriser, räknar med värdeminskning, drivmedel, skatt, försäkring och service och ger varje bil ett prisvärdhetsbetyg från A till E, där månadskostnaden vägs mot kvalitet, design, komfort, lyx och mer. All data är anpassad för den svenska marknaden: svenska annonser och nypriser, svenska skatter, bränslepriser, försäkrings- och servicekostnader.",
+ h1:"Vad kostar en bil i månaden?",
+ intro:"Ange vad du vill lägga, så jämför CarDeps bilkalkylator nya och begagnade bilar efter vad de faktiskt kostar per månad: värdeminskning, drivmedel, skatt, försäkring och service. Allt räknat på svenska priser.",fact1:"Verkliga annonspriser",fact2:"Alla kostnader inräknade",fact3:"Prisvärdhet A–E",
  proto:"Svensk marknad · annonsdata okt 2026",factsLink:n=>`Fakta, begagnatpriser och vanliga fel för ${n}`,
  panel:"Dina ramar",reset:"Återställ",
  yearsQ:"Hur länge äger du bilen?",y1:"1 år",y10:"10 år",
@@ -792,8 +793,8 @@ sv:{
 en:{
  langBtn:"SV",langAria:"Byt till svenska",
  searchPh:"Search model",searchPhS:"Search",searchAria:"Search car model",searchList:"Search suggestions",
- h1:"What does the car really cost per month?",
- intro:"Tell us what you want to spend. We compare new and used cars using real ad prices and today's fuel prices, count depreciation, fuel, tax, insurance and servicing, and give every car a value grade from A to E that weighs the monthly cost against quality, design, comfort, luxury and more. All data is adapted to the Swedish market: Swedish ads and new prices, Swedish taxes, fuel prices, insurance and servicing costs.",
+ h1:"What does a car cost per month?",
+ intro:"Tell us what you want to spend, and CarDep's car cost calculator compares new and used cars by what they really cost per month: depreciation, fuel, tax, insurance and servicing. All based on Swedish prices.",fact1:"Real ad prices",fact2:"Every cost included",fact3:"Value grade A–E",
  proto:"Swedish market · ad data Oct 2026",factsLink:n=>`Facts, used prices and common faults for ${n}`,
  panel:"Your limits",reset:"Reset",
  yearsQ:"How long will you keep the car?",y1:"1 year",y10:"10 years",

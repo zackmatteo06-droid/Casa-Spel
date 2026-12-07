@@ -26,13 +26,48 @@ NAV_STYLE = ('<style>.hnav{display:flex;align-items:center;gap:18px;margin:0 aut
              '.hnav a{color:var(--ink);text-decoration:none;font-weight:500}.hnav a:hover{color:var(--accent);text-decoration:underline}'
              '@media (max-width:900px){.hnav{display:none}}'
              '.fnav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:.88rem}.fnav a{color:var(--muted)}'
-             '.nojs{max-width:640px;margin:24px auto;padding:0 16px}</style>')
+             '.nojs{max-width:640px;margin:24px auto;padding:0 16px}'
+             '.guide .shell{padding:16px 0 44px;border-top:1px solid var(--line);margin-top:28px}.guide h2{font:700 1.3rem/1.2 var(--f-display);letter-spacing:-.01em;margin:28px 0 8px}'
+             '.guide p{margin:0;color:var(--muted);max-width:70ch}.guide a{color:var(--accent)}</style>')
+
+MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
 
 
-def app_page(lang, i18n=None):
+def guide_sv(data):
+    """Kort guide under kalkylatorn för sökningar som 'vad kostar en bil i månaden'; exemplen räknas med samma data som topplistorna."""
+    if not data:
+        return ""
+    year = data["now"] - 3
+    ex = []
+    for mid in ("fiat-500e", "toyota-yaris"):
+        m = next((m for m in data["models"] if m["id"] == mid), None)
+        r = m and next((r for r in m["rows"] if r["year"] == year and not r.get("thin")), None)
+        if r:
+            ex.append((m, r))
+    if len(ex) < 2:
+        return ""
+    y, mo = CFG["annonsdata"].split("-")
+    ads = f"{MONTHS_SV[int(mo) - 1]} {y}"
+    fuel = data["fuel"]["updated"]
+    sc = data["scenario"]
+    names = [esc(sidor.full_name(m, "sv")) for m, _ in ex]
+    costs = [sidor.kr(r["month"], "sv") for _, r in ex]
+    return (f'<section class="guide gut" aria-labelledby="bilkostnad-guide">\n  <div class="shell">\n'
+            f'    <h2 id="bilkostnad-guide">Vad kostar det att äga en bil?</h2>\n'
+            '    <p>Inköpspriset är inte samma sak som bilens månadskostnad. Värdeminskningen är skillnaden mellan vad du betalar och vad du får tillbaka när du säljer bilen, fördelad över tiden du äger den. Till det kommer drivmedel eller el, försäkring, fordonsskatt, service och reparationer. Parkering, trängselskatt och din egen finansiering kan innebära ytterligare utgifter.</p>\n'
+            '    <h2>Vad kostar en begagnad bil i månaden?</h2>\n'
+            f'    <p>I CarDeps <a href="topplistor/">topplistor över billigaste bilarna att äga</a> beräknas en {names[0]} från {year} till {costs[0]} per månad och en {names[1]} från {year} till {costs[1]} per månad. '
+            f'Exemplen gäller {sc["years"]} års ägande och {sidor.nf(sc["mil"], "sv")} mil per år, med annonsdata från {ads} och bränslepriser från {fuel}. De inkluderar värdeminskning, drivmedel, service och reparationer, försäkring och fordonsskatt; andra utgifter kan tillkomma.</p>\n'
+            '    <h2>Vilken bil är billigast att äga?</h2>\n'
+            f'    <p>Det beror på bilens ålder, utförande, din körsträcka och hur länge du behåller den. Jämför <a href="bil/{ex[0][0]["id"]}/">{names[0]}</a> och <a href="bil/{ex[1][0]["id"]}/">{names[1]}</a> '
+            '    eller se <a href="topplistor/">de billigaste SUV:arna, kombibilarna, elbilarna och nya bilarna</a>. Läs <a href="metod/">hur bilkostnaden beräknas och vilka källor som används</a> innan du väljer bil.</p>\n'
+            '  </div>\n</section>\n')
+
+
+def app_page(lang, i18n=None, data=None):
     path, alt = P["home"][lang], P["home"]["en" if lang == "sv" else "sv"]
     t = T[lang]
-    title = {"sv": "CarDep – vad kostar bilen egentligen per månad?", "en": "CarDep – what does the car really cost per month?"}[lang]
+    title = {"sv": "Vad kostar en bil i månaden? Räkna och jämför | CarDep", "en": "What does a car cost per month? Calculate and compare | CarDep"}[lang]
     desc = t["siteDesc"]
     code = src if lang == "sv" else src.replace('const LANG_DEFAULT="sv";', 'const LANG_DEFAULT="en";')
     head_src, body_src = code[:cut], code[cut:]
@@ -66,12 +101,13 @@ def app_page(lang, i18n=None):
     hnav = "".join(f'<a href="{rel(path, P[k][lang])}">{t[k]}</a>' for k in ("cars", "rank", "lease", "method"))
     body_src = body_src.replace('    <div class="tright">', f'    <nav class="hnav" aria-label="{t["navAria"]}">{hnav}</nav>\n    <div class="tright">', 1)
     fnav = "".join(f'<a href="{rel(path, P[k][lang])}">{t[k]}</a>' for k in ("cars", "rank", "lease", "method", "about", "privacy", "terms", "credits"))
-    fnav += f'<a href="{esc(CFG["kontakt_url"])}" rel="noopener">{t["contact"]}</a>'
     if CFG.get("telefon"):
         fnav += f'<a href="tel:{esc(CFG["telefon"])}">{esc(CFG["telefon_visning"])}</a>'
     body_src = body_src.replace('<footer class="foot gut">\n  <div class="shell">', f'<footer class="foot gut">\n  <div class="shell">\n    <nav class="fnav" aria-label="{t["footAria"]}">{fnav}</nav>', 1)
     nojs = {"sv": f'Kalkylatorn behöver JavaScript. Du kan ändå läsa om varje bil under <a href="{rel(path, P["cars"]["sv"])}">Alla bilar</a>.',
             "en": f'The calculator needs JavaScript. You can still read about every car under <a href="{rel(path, P["cars"]["en"])}">All cars</a>.'}[lang]
+    if lang == "sv":
+        body_src = body_src.replace("</main>\n", "</main>\n" + guide_sv(data), 1)
     doc = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n{head}\n' + head_src + "\n</head>\n<body>\n"
            f'<noscript><p class="nojs">{nojs}</p></noscript>\n' + body_src + "\n</body>\n</html>\n")
     doc = doc.replace("__CSP__", csp(script_hashes(doc), chat_origin()), 1)
@@ -83,7 +119,7 @@ def app_page(lang, i18n=None):
 def main():
     data = sdata.load()
     for lang in ("sv", "en"):
-        app_page(lang, (data or {}).get("i18n"))
+        app_page(lang, (data or {}).get("i18n"), data)
     pairs = sidor.build_all(data)
     n = sum(1 for _ in APP.rglob("index.html"))
     print(f"byggde {n} sidor i {APP} ({len(pairs)} sidpar i sitemap.xml)" + ("" if data else ", utan modellsidor"))
