@@ -1,7 +1,7 @@
 {
  "name": "CarDep – Vad kostar bilen egentligen per månad?",
  "short_name": "CarDep",
- "description": "Jämför vad 189 bilmodeller kostar per månad med värdeminskning, drivmedel, service, försäkring och skatt. Begagnat- och nypriser från svenska annonser, och ett prisvärdhetsbetyg från A till E.",
+ "description": "Vad kostar en bil i månaden? Jämför nya och begagnade bilar med CarDeps gratis bilkalkylator: värdeminskning, drivmedel, skatt, försäkring och service.",
  "lang": "sv",
  "start_url": "./",
  "scope": "./",

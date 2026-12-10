@@ -1,7 +1,7 @@
 {
  "name": "CarDep – What does the car really cost per month?",
  "short_name": "CarDep",
- "description": "Compare what 189 car models cost per month in Sweden: depreciation, fuel, servicing, insurance and tax. Used and new prices from Swedish ads, and a value grade from A to E.",
+ "description": "What does a car cost per month in Sweden? Compare new and used cars with CarDep's free car cost calculator: depreciation, fuel, tax, insurance and servicing.",
  "lang": "en",
  "start_url": "./",
  "scope": "../",

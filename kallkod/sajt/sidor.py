@@ -905,20 +905,20 @@ def credits_page(data, lang):
         ph = m["photo"]
         if not ph: continue
         lic = f'<a href="{LIC_URL[ph["license"]]}" rel="license noopener">{esc(ph["license"])}</a>' if ph["license"] in LIC_URL else esc(ph["license"])
-        change = {"sv": "bakgrund borttagen, beskuren", "en": "background removed, cropped"}[lang]
+        change = {"sv": "bakgrund borttagen, beskuren, ny skugga", "en": "background removed, cropped, new shadow"}[lang]
         rows.append(f'<tr><td><a href="{rel(path, car_path(m["id"], lang))}">{esc(full_name(m, lang))}</a></td><td>{esc(ph["artist"])}</td>'
                     f'<td>{lic}</td><td><a href="{esc(commons(ph["file"]))}" rel="noopener">{esc(ph["file"].replace("_", " "))}</a></td><td>{change}</td></tr>')
     n3 = sum(1 for m in data["models"] if not m["photo"] and m["img3d"])
     if lang == "sv":
         intro = (f'<p class="lead">Fotona på CarDep kommer från Wikimedia Commons och är fritt licensierade. Här står fotograf, licens och källa för varje foto.</p>'
-                 f'<p>Vi har tagit bort bakgrunden och beskurit fotona så att alla bilar visas likadant. Ändrade foton under CC BY-SA delas under samma licens. '
-                 f'{n3} modeller utan fritt foto visas med en datorgenererad bild som vi har gjort själva. Typsnitten Archivo, IBM Plex Sans och IBM Plex Mono används enligt SIL Open Font License.</p>')
+                 f'<p>Vi har tagit bort bakgrunden och fotots egen skugga, beskurit fotona och lagt till en enhetlig skugga så att alla bilar visas likadant. Ändrade foton under CC BY-SA delas under samma licens. '
+                 + (f'{n3} modeller utan fritt foto visas med en datorgenererad bild som vi har gjort själva. ' if n3 else '') + 'Typsnitten Archivo, IBM Plex Sans och IBM Plex Mono används enligt SIL Open Font License.</p>')
         head = "<th>Bil</th><th>Fotograf</th><th>Licens</th><th>Källa</th><th>Ändring</th>"
         title, desc, h1 = "Bildkällor | CarDep", "Fotograf, licens och källa för fotona på CarDep. Alla foton kommer från Wikimedia Commons och är fritt licensierade.", "Bildkällor"
     else:
         intro = (f'<p class="lead">The photos on CarDep come from Wikimedia Commons and are freely licensed. This page lists the photographer, licence and source for each photo.</p>'
-                 f'<p>We removed the background and cropped the photos so that all cars are shown the same way. Modified photos under CC BY-SA are shared under the same licence. '
-                 f'{n3} models with no free photo are shown with a computer-generated picture we made ourselves. The fonts Archivo, IBM Plex Sans and IBM Plex Mono are used under the SIL Open Font License.</p>')
+                 f'<p>We removed the background and the photo\'s own shadow, cropped the photos and added a uniform shadow so that all cars are shown the same way. Modified photos under CC BY-SA are shared under the same licence. '
+                 + (f'{n3} models with no free photo are shown with a computer-generated picture we made ourselves. ' if n3 else '') + 'The fonts Archivo, IBM Plex Sans and IBM Plex Mono are used under the SIL Open Font License.</p>')
         head = "<th>Car</th><th>Photographer</th><th>Licence</th><th>Source</th><th>Change</th>"
         title, desc, h1 = "Image credits | CarDep", "Photographer, licence and source for the photos on CarDep. All photos come from Wikimedia Commons and are freely licensed.", "Image credits"
     body = intro + f'<div class="tblwrap" tabindex="0" role="region" aria-label="{esc(h1)}"><table class="tbl"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'

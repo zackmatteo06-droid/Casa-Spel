@@ -83,3 +83,12 @@ Bra att veta:
 - **Privatleasing** står i `LEASE` och `LEASE_TERMS` i `app/bilkalkyl.html`: märkenas egna erbjudanden, avlästa 26–27 oktober 2026. Kampanjerna byts ofta, och Volkswagens, Audis, Cupras, Hyundais och BMW:s gäller till och med 31 oktober 2026. Be Claude läsa av erbjudandena på nytt och uppdatera `LEASE`, bygg sedan och publicera. Sidan `leasing/` och avsnittet Leasa eller köpa på varje modellsida byggs om automatiskt.
 
 Bygg och publicera efter varje uppdatering.
+
+## Bilfoton
+
+Fotona i `bilkollen/img/foto/` kommer från Wikimedia Commons. Fotograf, licens och filnamn står i `PHOTO` i `kallkod/app/bilkalkyl.html`. Byta eller lägga till ett foto:
+
+1. Välj ett foto snett framifrån med fronten åt höger (spegelvänd inte).
+2. Ladda ner originalet och frilägg bilen med macOS inbyggda motivfrilägging: `swift kallkod/verktyg/frilagg.swift original.jpg frilagd.png`. Bakgrund och markskugga försvinner.
+3. Gör de fyra bildfilerna med samma ram, marklinje och skugga som övriga bilar: `FOTO_DST=bilkollen/img/foto python3 kallkod/verktyg/fotofinish.py frilagd.png <modell-id>`. Kräver Pillow och numpy.
+4. Lägg in fotograf, licens och filnamn i `PHOTO` och bygg som vanligt.
