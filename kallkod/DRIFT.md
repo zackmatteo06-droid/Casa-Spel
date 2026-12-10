@@ -90,5 +90,5 @@ Fotona i `bilkollen/img/foto/` kommer från Wikimedia Commons. Fotograf, licens 
 
 1. Välj ett foto snett framifrån med fronten åt höger (spegelvänd inte).
 2. Ladda ner originalet och frilägg bilen med macOS inbyggda motivfrilägging: `swift kallkod/verktyg/frilagg.swift original.jpg frilagd.png`. Bakgrund och markskugga försvinner.
-3. Gör de fyra bildfilerna med samma ram, marklinje och skugga som övriga bilar: `FOTO_DST=bilkollen/img/foto python3 kallkod/verktyg/fotofinish.py frilagd.png <modell-id>`. Kräver Pillow och numpy.
+3. Gör de fyra bildfilerna med samma ram, marklinje och skugga som övriga bilar: `FOTO_DST=bilkollen/img/foto python3 kallkod/verktyg/fotofinish.py frilagd.png <modell-id> original.jpg`. Med originalet som sista argument skärps utklippets kant, och skuggan läggs längs hjulens underkant så att bilen står på marken. Kräver Pillow och numpy.
 4. Lägg in fotograf, licens och filnamn i `PHOTO` och bygg som vanligt.

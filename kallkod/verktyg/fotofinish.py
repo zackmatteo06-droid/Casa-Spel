@@ -4,7 +4,9 @@ Alla bilar hamnar i samma ram, på samma marklinje och i samma skala (efter bile
 med en egen mjuk skugga i stället för fotots skuggor. Skriver till ../app/img/foto/:
   <id>.jpg (1200x750) + <id>-m.png (mask) och <id>-s.jpg (640x400) + <id>-ms.png.
 
-    python3 verktyg/fotofinish.py <frilagd.png> <id> [--flip]
+    python3 verktyg/fotofinish.py <frilagd.png> <id> [original.jpg] [--flip]
+
+Med originalfotot som tredje argument skärps utklippets kant efter fotots verkliga kanter.
 """
 import sys, json, pathlib
 import numpy as np
@@ -19,8 +21,80 @@ GROUND = 0.86          # marklinjen (hjulens underkant) i andel av höjden
 BG = (236, 238, 233)   # färg under masken (syns aldrig, men ger rena JPEG-kanter)
 
 
-def finish(src, mid, flip=False, length_mm=None):
+def box(a, r):
+    """Medelvärde i en kvadrat med radien r (snabbt, med kumulativa summor)."""
+    if r < 1: return a
+    p = np.pad(a, r, mode="edge")
+    c = np.cumsum(np.cumsum(p, 0), 1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    k = 2 * r + 1
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+
+
+def refine(im, orig):
+    """Skärper utklippets kant: masken följer fotots verkliga kanter (guided filter), dras in en aning
+    så att bakgrundsrester försvinner, och kantens färg hämtas inifrån bilen i stället för från bakgrunden."""
+    a0 = np.asarray(im)[:, :, 3].astype(float) / 255
+    if orig is not None and orig.size == im.size:
+        rgb = np.asarray(orig.convert("RGB")).astype(float)
+    else:
+        rgb = np.asarray(im.convert("RGB")).astype(float)
+        orig = None
+    r = max(3, round(im.size[0] / 240))
+    a = a0
+    if orig is not None:
+        num = np.zeros_like(a0); den = np.zeros_like(a0)
+        # Guided filter per färgkanal; den kanal som skiljer bil från bakgrund bäst väger tyngst.
+        for ch in range(3):
+            I = rgb[:, :, ch] / 255
+            mI, mp = box(I, r), box(a0, r)
+            cov = box(I * a0, r) - mI * mp
+            var = box(I * I, r) - mI * mI
+            A = cov / (var + 2e-4)
+            B = mp - A * mI
+            q = box(A, r) * I + box(B, r)
+            w = var + 1e-5
+            num += q * w; den += w
+        q = np.clip(num / den, 0, 1)
+        band = box(a0, r)
+        edge = (band > 0.02) & (band < 0.98)
+        a = np.where(edge, np.clip((q - 0.5) * 2.2 + 0.5, 0, 1), a0)
+    # Dra in kanten ungefär en pixel och gör den mjuk i stället för hackig.
+    a = np.clip((box(a, 1) - 0.5) * 1.6 + 0.42, 0, 1)
+    # Kantfärg inifrån bilen: sprid färgen från säkra bilpixlar ut över kantzonen.
+    inner = (box(a, 2) > 0.985).astype(float)
+    k = max(3, r // 2)
+    wsum = box(inner, k)
+    out = rgb.copy()
+    edge = (a > 0) & (inner < 1) & (wsum > 0.02)
+    for ch in range(3):
+        fill = box(rgb[:, :, ch] * inner, k) / np.maximum(wsum, 1e-6)
+        t = np.clip(a, 0, 1) ** 2          # nästan täckande pixlar behåller mest av sin egen färg
+        out[:, :, ch] = np.where(edge, rgb[:, :, ch] * t + fill * (1 - t), rgb[:, :, ch])
+    return Image.fromarray(np.dstack([out, a * 255]).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def lower_hull(yb):
+    """Undre höljet runt bilens underkant: linjen där bilen möter marken, från hjul till hjul."""
+    xs = np.where(yb >= 0)[0]
+    hull = []
+    for x in xs:
+        p = (float(x), float(yb[x]))
+        while len(hull) >= 2:
+            (x1, y1), (x2, y2) = hull[-2], hull[-1]
+            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) >= 0:   # mittpunkten ligger ovanför linjen
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    hx = np.array([h[0] for h in hull]); hy = np.array([h[1] for h in hull])
+    return xs, np.interp(xs, hx, hy)
+
+
+def finish(src, mid, flip=False, length_mm=None, orig=None):
     im = Image.open(src).convert("RGBA")
+    og = Image.open(orig) if orig and pathlib.Path(orig).exists() else None
+    im = refine(im, og)
     if flip:
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     a = np.asarray(im)[:, :, 3]
@@ -47,28 +121,36 @@ def finish(src, mid, flip=False, length_mm=None):
     cx = OW // 2
     left, bottom = cx - nw // 2, round(GROUND * OH)
     top = bottom - nh
-
-    # Skugga: mjuk ellips under bilen + tätare kontaktskugga vid hjulen.
-    sh = Image.new("L", (OW, OH), 0)
-    sa = np.zeros((OH, OW), float)
-    yy, xx = np.mgrid[0:OH, 0:OW]
-    # Bred mjuk skugga som börjar en bit upp under bilen, så att den når båda hjulparen i sned vy.
-    rx, ry = nw * 0.53, max(12, nh * 0.115)
-    e = ((xx - cx) / rx) ** 2 + ((yy - (bottom - nh * 0.055)) / ry) ** 2
-    sa += np.clip(1 - e, 0, 1) ** 1.1 * 0.50
-    rx2, ry2 = nw * 0.47, max(6, nh * 0.05)
-    e2 = ((xx - cx) / rx2) ** 2 + ((yy - (bottom - nh * 0.03)) / ry2) ** 2
-    sa += np.clip(1 - e2, 0, 1) * 0.35
-    sh = Image.fromarray((np.clip(sa, 0, 0.75) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(11))
-
-    color = Image.new("RGB", (OW, OH), BG)
-    shadow_rgb = Image.new("RGB", (OW, OH), (40, 42, 40))
-    color.paste(shadow_rgb, (0, 0), sh)
-    color.paste(car.convert("RGB"), (left, top), car.split()[3])
-    mask = sh.copy()
     full = Image.new("L", (OW, OH), 0)
     full.paste(car.split()[3], (left, top))
-    mask = Image.fromarray(np.maximum(np.asarray(mask), np.asarray(full)))
+    fa = np.asarray(full)
+
+    # Skugga som följer bilens underkant. I sned vy står hjulen på olika höjd i bilden, så en rak
+    # ellips lämnar bakhjulen i luften. Här byggs skuggan från linjen mellan hjulens underkanter.
+    solid = fa > 128
+    H = np.arange(OH)[:, None]
+    yb = np.where(solid.any(0), (solid * H).max(0), -1)
+    hx, hy = lower_hull(yb)
+    yy = np.arange(OH)[:, None].astype(float)
+    hull = np.full(OW, -1e9); under = np.full(OW, 1e9)
+    hull[hx] = hy; under[hx] = yb[hx]
+    cols = hull > 0
+    # 1. Mörkt under bilen: mellan karossens underkant och marklinjen.
+    core = ((yy > under - 3) & (yy <= hull + 1) & cols).astype(float)
+    # 2. Kontaktskugga: ett smalt band längs marklinjen, tätast precis under däcken.
+    contact = ((yy > hull - nh * 0.02) & (yy <= hull + nh * 0.022) & cols).astype(float)
+    # 3. Mjuk skugga som breder ut sig på marken framför bilen.
+    soft = ((yy > hull - nh * 0.05) & (yy <= hull + nh * 0.07) & cols).astype(float)
+    g = lambda m, r: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(float) / 255
+    sa = np.maximum.reduce([g(core, 4) * 0.72, g(contact, 4) * 0.78, g(soft, 16) * 0.50])
+    sa = np.clip(sa + g(soft, 34) * 0.22, 0, 0.86)
+    sh = Image.fromarray((sa * 255).astype(np.uint8))
+
+    color = Image.new("RGB", (OW, OH), BG)
+    shadow_rgb = Image.new("RGB", (OW, OH), (26, 28, 27))
+    color.paste(shadow_rgb, (0, 0), sh)
+    color.paste(car.convert("RGB"), (left, top), car.split()[3])
+    mask = Image.fromarray(np.maximum(np.asarray(sh), fa))
 
     DST.mkdir(parents=True, exist_ok=True)
     color.save(DST / f"{mid}.jpg", quality=84, optimize=True, progressive=True)
@@ -81,5 +163,5 @@ def finish(src, mid, flip=False, length_mm=None):
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    finish(a[0], a[1], flip="--flip" in sys.argv)
+    finish(a[0], a[1], flip="--flip" in sys.argv, orig=a[2] if len(a) > 2 else None)
     print("ok", a[1])
