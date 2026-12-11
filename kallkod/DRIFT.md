@@ -69,6 +69,6 @@ Bra att veta:
 - **Bränslepriser** står i `FUEL_SNAPSHOT` i `app/bilkalkyl.html`.
 - **Begagnatpriser och värdeminskning** står i `MKT` i `app/bilkalkyl.html`, per modell. De bygger på annonser som samlats in i oktober 2026. Inför en ny insamling: be Claude samla in nya annonser och räkna om `MKT`.
 - **Nypriser** bygger på Skatteverkets nybilsprislista (öppna data) och annonser för nya bilar. `prisandringar.md` listar ändringarna.
-- **Privatleasing** står i `LEASE` och `LEASE_TERMS` i `app/bilkalkyl.html`: märkenas egna erbjudanden, avlästa 26–27 oktober 2026. Kampanjerna byts ofta, och Volkswagens, Audis, Cupras, Hyundais och BMW:s gäller till och med 31 oktober 2026. Be Claude läsa av erbjudandena på nytt och uppdatera `LEASE`, bygg sedan och publicera. Sidan `leasing/` och avsnittet Leasa eller köpa på varje modellsida byggs om automatiskt.
+- **Privatleasing** står i `LEASE` och `LEASE_TERMS` i `app/bilkalkyl.html`: märkenas egna erbjudanden, avlästa 26–27 oktober 2026 (Hyundai, BMW X1 och fyra Volkswagen på nytt 10–11 december 2026). Kampanjerna byts ofta. Ett erbjudande kan ha egen avläsningsdag (`d`) och sista giltighetsdag (`until`) i `LEASE`, och när sista giltighetsdagen har passerat visas en varning vid erbjudandet. Be Claude läsa av erbjudandena på nytt och uppdatera `LEASE`, bygg sedan och publicera. Sidan `leasing/` och avsnittet Leasa eller köpa på varje modellsida byggs om automatiskt.
 
 Bygg och publicera efter varje uppdatering.

@@ -485,7 +485,8 @@ L_LEASE = {
                             + (", service ingår" if c["svc"] else ", service ingår inte") + (", fast avgift." if c["fix"] else ", rörlig avgift som följer räntan.")),
         "feesTxt": lambda c: (f"Uppläggningsavgift {kr(c['setup'], 'sv')} och aviavgift {kr(c['adm'], 'sv')} i månaden"
                               + (" (uppskattat, beloppen står inte i erbjudandet)." if c["est"] else ".")),
-        "src": lambda a, d, u: f"Källa: {a}, avläst {d}" + (f", gäller till och med {u}." if u else "."),
+        "src": lambda a, d, u, x=False: f"Källa: {a}, avläst {d}" + ((f". Erbjudandet gällde till och med {u} och kan ha ändrats, så kontrollera priset hos märket." if x else f", gäller till och med {u}.") if u else "."),
+        "old": "erbjudandet har gått ut",
         "milUp": lambda d, x, own: f"Du kör {d} mer per år än erbjudandet räknar med. {'Märkets' if own else 'Uppskattat'} pris för fler mil: {x} i månaden.",
         "milDown": lambda d: f"Erbjudandet gäller {d} per år. Kör du mindre blir leasingavgiften densamma.",
         "buyTxt": lambda p, r, y, d, typ: (f"Köpa: {p} för en ny bil i samma version, och {r} tillbaka när du säljer den efter {y} år. Restvärdet bygger på "
@@ -510,7 +511,8 @@ L_LEASE = {
                             + (", servicing included" if c["svc"] else ", servicing not included") + (", fixed payment." if c["fix"] else ", variable payment that follows interest rates.")),
         "feesTxt": lambda c: (f"Set-up fee {kr(c['setup'], 'en')} and invoice fee {kr(c['adm'], 'en')} a month"
                               + (" (estimated, the offer doesn't state them)." if c["est"] else ".")),
-        "src": lambda a, d, u: f"Source: {a}, read on {d}" + (f", valid until {u}." if u else "."),
+        "src": lambda a, d, u, x=False: f"Source: {a}, read on {d}" + ((f". The offer was valid until {u} and may have changed, so check the price with the brand." if x else f", valid until {u}.") if u else "."),
+        "old": "the offer has expired",
         "milUp": lambda d, x, own: f"You drive {d} more per year than the offer assumes. {'The brand' + chr(39) + 's' if own else 'Estimated'} price for the extra distance: {x} a month.",
         "milDown": lambda d: f"The offer is for {d} a year. Driving less doesn't lower the payment.",
         "buyTxt": lambda p, r, y, d, typ: (f"Buying: {p} for a new car in the same version, and {r} back when you sell it after {y} years. The residual value is based "
@@ -524,9 +526,12 @@ L_LEASE = {
 }
 
 
+TODAY = datetime.date.today().isoformat()
+
+
 def lease_dates(ls, lang):
     """dagarna då erbjudandena lästes av, t.ex. 26–27 oktober 2026"""
-    ds = sorted({x.get("date") or ls["date"] for x in ls["terms"].values()})
+    ds = sorted({x.get("date") or ls["date"] for x in ls["terms"].values()} | set(ls.get("offerDates") or []))
     if len(ds) == 1:
         return date_txt(ds[0], lang)
     a, b = ds[0], ds[-1]
@@ -578,7 +583,7 @@ def lease_block(data, m, lang, path):
     elif mil < c["mil"]:
         notes.append(L["milDown"](dist(c["mil"], lang)))
     src = L["src"](f'<a href="{esc(c["url"])}" rel="noopener">{esc(host(c["url"]))}</a>', date_txt(c["date"], lang),
-                   date_txt(c["until"], lang) if c["until"] else "")
+                   date_txt(c["until"], lang) if c["until"] else "", c.get("expired", False))
     note1 = esc(" ".join(notes + [L["offer"](c), L["feesTxt"](c)])) + " " + src
     note2 = esc(L["buyTxt"](kr(c["price"], lang), kr(c["resid"], lang), y, dist(y * mil, lang), dist(c["typ"], lang)) + " " + (L["sameIns"](kr(c["ins"], lang)) if c.get("ins") else L["sameTxt"]))
     app_link = rel(path, P["home"][lang]) + "?bil=" + m["id"]
@@ -617,7 +622,8 @@ def lease_page(data, lang):
         lo, bo = round(c["lease"]["month"]), round(c["buy"]["month"])
         lt = f"<b>{kr(lo, lang)}</b>" if lo < bo else kr(lo, lang)
         bt = f"<b>{kr(bo, lang)}</b>" if bo < lo else kr(bo, lang)
-        trs.append(f'<tr><td><a href="{rel(path, car_path(m["id"], lang))}#leasa">{esc(full_name(m, lang))}</a></td><td>{esc(c["v"])}</td>'
+        old = f' <span class="small muted">({L_LEASE[lang]["old"]})</span>' if c.get("expired") else ""
+        trs.append(f'<tr><td><a href="{rel(path, car_path(m["id"], lang))}#leasa">{esc(full_name(m, lang))}</a></td><td>{esc(c["v"])}{old}</td>'
                    f'<td class="num">{kr(c["fee"], lang)}</td><td class="num">{lt}</td><td class="num">{bt}</td><td>{verdict_cell(c)}</td></tr>')
     terms = sorted({(x["n"], x["url"], x.get("until")) for x in ls["terms"].values()})
     bname = {m["lease"]["brand"]: m["brand"] for m in ms}
@@ -629,7 +635,7 @@ def lease_page(data, lang):
         head = ("<tr><th>Bil</th><th>Erbjudande</th><th class=\"num\">Leasingavgift</th><th class=\"num\">Leasa, allt inräknat</th>"
                 "<th class=\"num\">Köpa, allt inräknat</th><th>Billigast</th></tr>")
         fuel_li = "".join(f"<li>{esc(a)}: leasing billigast för {b} av {c}</li>" for a, b, c in by_fuel)
-        src_li = "".join(f'<li><a href="{esc(u)}" rel="noopener">{esc(nm)}</a> ({esc(host(u))}){f", gäller till och med {date_txt(un, lang)}" if un else ""}</li>'
+        src_li = "".join(f'<li><a href="{esc(u)}" rel="noopener">{esc(nm)}</a> ({esc(host(u))}){(f", gällde till och med {date_txt(un, lang)}" if un < TODAY else f", gäller till och med {date_txt(un, lang)}") if un else ""}</li>'
                          for nm, u, un in terms)
         body = (f'<p class="lead">Är det billigare att privatleasa en ny bil eller att köpa den? Vi har jämfört märkenas egna privatleasingerbjudanden för {n} bilar '
                 f'med att köpa samma version ny och sälja den när avtalet går ut, oftast efter 36 månader.</p>'
@@ -666,7 +672,7 @@ def lease_page(data, lang):
         head = ("<tr><th>Car</th><th>Offer</th><th class=\"num\">Lease payment</th><th class=\"num\">Lease, all in</th>"
                 "<th class=\"num\">Buy, all in</th><th>Cheaper</th></tr>")
         fuel_li = "".join(f"<li>{esc(a)}: leasing is cheaper for {b} of {c}</li>" for a, b, c in by_fuel)
-        src_li = "".join(f'<li><a href="{esc(u)}" rel="noopener">{esc(nm)}</a> ({esc(host(u))}){f", valid until {date_txt(un, lang)}" if un else ""}</li>'
+        src_li = "".join(f'<li><a href="{esc(u)}" rel="noopener">{esc(nm)}</a> ({esc(host(u))}){(f", was valid until {date_txt(un, lang)}" if un < TODAY else f", valid until {date_txt(un, lang)}") if un else ""}</li>'
                          for nm, u, un in terms)
         body = (f'<p class="lead">Is it cheaper to lease a new car privately or to buy it? We compared the brands\' own private lease offers in Sweden for {n} cars '
                 f'with buying the same version new and selling it when the lease ends, usually after 36 months.</p>'

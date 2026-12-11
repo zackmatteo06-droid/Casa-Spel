@@ -30,7 +30,7 @@ EXPORT = r"""
 function __lease(m,I){
  var c=leaseCmp(m,I.mil,I.pr,LEASE_RATE);if(!c)return null;
  return {date:c.lt.date||LEASE_DATE,ins:c.lt.ins||null,v:c.L.v,brand:c.L.t,n:c.lt.n,fee:c.L.fee,mil:c.L.mil,km:c.L.km||null,mon:c.mon,first:c.lt.first||0,setup:c.setup,adm:c.adm,est:c.est,
-  svc:!!c.lt.svc,fix:!!c.lt.fix,url:c.L.u||c.lt.url,until:c.lt.until||null,price:c.s.p,resid:c.resid,typ:c.typ,fuelType:c.s.f,
+  svc:!!c.lt.svc,fix:!!c.lt.fix,url:c.L.u||c.lt.url,until:c.lt.until||null,expired:leaseExpired(c.lt),price:c.s.p,resid:c.resid,typ:c.typ,fuelType:c.s.f,
   version:c.s.opts.map(function(o){return o.n}),buy:c.buy,lease:c.lease};
 }
 function __export(){
@@ -38,7 +38,8 @@ function __export(){
         minYear:OLDEST,minGrade:"E",lux:1,sport:1,maxP:0,maxM:0};
  var out={now:NOW,oldest:OLDEST,fuel:FUEL_SNAPSHOT,scenario:{years:I.years,mil:I.mil},
           how:{sv:T.sv.howHtml,en:T.en.howHtml},foot:{sv:T.sv.foot1,en:T.en.foot1},types:TYPE_L,fuels:FUEL_L,models:[],
-          lease:{date:LEASE_DATE,rate:LEASE_RATE,mil:I.mil,terms:LEASE_TERMS,def:LEASE_DEF}};
+          lease:{date:LEASE_DATE,rate:LEASE_RATE,mil:I.mil,terms:LEASE_TERMS,def:LEASE_DEF,
+                 offerDates:Object.keys(LEASE).map(function(k){return LEASE[k].d}).filter(Boolean)}};
  MODELS.forEach(function(m){
   var ys=allYears(m),last=lastYear(m);
   var picks=[last,last-3,last-6].filter(function(y){return ys.indexOf(y)>=0});
