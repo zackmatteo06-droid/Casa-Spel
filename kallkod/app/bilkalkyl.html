@@ -326,6 +326,7 @@ dialog.sheet::backdrop{background:rgba(8,14,11,.55)}
 .dl div{padding:8px 0;border-top:1px solid var(--line);min-width:0}
 .dl dt{font-size:.74rem;color:var(--muted)}
 .dl dd{margin:0;font:500 1rem var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl dd.wrap{white-space:normal;font-size:.9rem;line-height:1.35}
 .grp{border:0;margin:0;padding:0;min-width:0}
 .grp + .grp{margin-top:16px}
 .grp legend{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0}
@@ -368,6 +369,19 @@ dialog.sheet::backdrop{background:rgba(8,14,11,.55)}
 .lease-v span{font-size:.85rem;color:var(--muted)}
 .lease-v.win{background:var(--good-soft);border-color:transparent}
 .lease-v.win strong{color:var(--good)}
+#ls-h{scroll-margin-top:110px}
+.lh{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.lh:hover{border-color:var(--accent)}
+.lh-t{font:600 .68rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lh strong{font:700 1rem/1.3 var(--f-display)}
+.lh-s{font-size:.8rem;line-height:1.45;color:var(--muted)}
+.lh-a{margin-top:2px;font-weight:600;font-size:.82rem;color:var(--accent)}
+.lh:hover .lh-a{text-decoration:underline}
+.lh.win{background:var(--good-soft);border-color:transparent}
+.lh.win strong{color:var(--good)}
+button.chip.lease{font-family:inherit;line-height:inherit;color:var(--ink);cursor:pointer}
+button.chip.lease:hover{border-color:var(--accent)}
+.chip.lease.win{background:var(--good-soft);border-color:transparent;color:var(--good);font-weight:600}
 tr.sum th{color:var(--ink);font-weight:600}
 tr.sum td{font-weight:700}
 .twrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -788,7 +802,9 @@ sv:{
  lsBuyTxt:(p,r,y,d,typ)=>`Köpa: ${p} för en ny bil i samma version, och ${r} tillbaka när du säljer den efter ${y} år. Restvärdet bygger på annonspriserna för ${y} år gamla bilar, justerat för att du kör ${d} på ${y} år i stället för typiska ${typ}. Räntan är vad pengarna kostar: ränta på ett billån, eller räntan du går miste om på sparade pengar.`,
  lsSameTxt:"Drivmedel, försäkring och skatt är desamma. Övermil och onormalt slitage betalas när leasingbilen lämnas tillbaka, och byter du in en köpt bil hos en handlare får du oftast mindre än annonspriset.",
  lsSameIns:a=>`Försäkringen måste tecknas genom leasingbolaget för ${a} i månaden; köper du räknar vi med vår uppskattning för helförsäkring. Drivmedel och skatt är desamma. Övermil och onormalt slitage betalas när leasingbilen lämnas tillbaka, och byter du in en köpt bil hos en handlare får du oftast mindre än annonspriset.`,
- leaseChip:v=>`Privatleasing från ${v}`
+ leaseChip:v=>`Privatleasing från ${v}`,lcL:" · billigare än köp",lcB:" · köp är billigare",lcS:" · som att köpa",
+ lhT:"Leasa eller köpa ny?",lhL:d=>`Leasa är billigast, ${d} mindre per månad`,lhB:d=>`Köpa är billigast, ${d} mindre per månad`,lhS:"Ungefär lika, under 100 kr skillnad per månad",
+ lhSub:(n,f,y,d)=>`${n} från ${f} i månaden, jämfört med att köpa samma bil ny och sälja den efter ${y} år. Allt inräknat, ${d} per år.`,lhA:"Se uträkningen"
 },
 en:{
  langBtn:"SV",langAria:"Byt till svenska",
@@ -892,7 +908,9 @@ en:{
  lsBuyTxt:(p,r,y,d,typ)=>`Buying: ${p} for a new car in the same version, and ${r} back when you sell it after ${y} years. The residual value is based on ad prices for ${y}-year-old cars, adjusted because you drive ${d} in ${y} years instead of the typical ${typ}. The interest is what the money costs: interest on a car loan, or the interest you miss on savings.`,
  lsSameTxt:"Fuel, insurance and tax are the same either way. Excess mileage and abnormal wear are charged when you hand back a leased car, and trading in a car you own at a dealer usually gets you less than the ad price.",
  lsSameIns:a=>`Insurance must be taken out through the leasing company for ${a} a month; if you buy, we use our estimate for comprehensive insurance. Fuel and tax are the same. Excess mileage and abnormal wear are charged when you hand back a leased car, and trading in a car you own at a dealer usually gets you less than the ad price.`,
- leaseChip:v=>`Private lease from ${v}`
+ leaseChip:v=>`Private lease from ${v}`,lcL:" · cheaper than buying",lcB:" · buying is cheaper",lcS:" · about the same as buying",
+ lhT:"Lease or buy new?",lhL:d=>`Leasing is cheaper, ${d} less a month`,lhB:d=>`Buying is cheaper, ${d} less a month`,lhS:"About the same, under SEK 100 a month apart",
+ lhSub:(n,f,y,d)=>`${n} from ${f} a month, compared with buying the same car new and selling it after ${y} years. All costs included, ${d} a year.`,lhA:"See the calculation"
 }};
 const t=(k,...a)=>{const d=T[LANG]&&T[LANG][k]!==undefined?T[LANG][k]:T.sv[k];return typeof d==="function"?d(...a):d};
 
@@ -3674,6 +3692,18 @@ function leaseSection(m,I){
       <p class="note">${esc(t("lsBuyTxt",kr(c.s.p),kr(c.resid),y,distTxt(y*I.mil),distTxt(c.typ)))} ${esc(lt.ins?t("lsSameIns",kr(lt.ins)):t("lsSameTxt"))}</p>
     </section>`;
 }
+/* Leasa eller köpa i korthet: högst upp i bilvyn (knapp till hela uträkningen) och som etikett på bilkortet */
+function leaseDiff(c){return Math.round(c.lease.month)-Math.round(c.buy.month)}
+function leaseHint(m,I){
+  const c=leaseCmp(m,I.mil,I.pr,S.rate);if(!c)return "";
+  const d=leaseDiff(c),near=Math.abs(d)<100,h=near?t("lhS"):d<0?t("lhL",kr(-d)):t("lhB",kr(d));
+  return `<button type="button" class="lh${near?"":d<0?" win":" buy"}" id="d-lease"><span class="lh-t">${t("lhT")}</span><strong>${esc(h)}</strong><span class="lh-s">${esc(t("lhSub",c.lt.n,kr(c.L.fee),c.mon/12,distTxt(I.mil)))}</span><span class="lh-a">${t("lhA")} →</span></button>`;
+}
+function leaseChip(m,I){
+  const c=leaseCmp(m,I.mil,I.pr,S.rate);if(!c)return "";
+  const d=leaseDiff(c),near=Math.abs(d)<100;
+  return `<button type="button" class="chip lease${near?"":d<0?" win":""}" data-open="${m.id}" data-sec="ls-h" id="lc-${m.id}">${t("leaseChip",kr(c.L.fee))}${t("mo")}${t(near?"lcS":d<0?"lcL":"lcB")}</button>`;
+}
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
 /* ---------- Lista ---------- */
@@ -3690,7 +3720,7 @@ function card(r,i,I,near){
       <p class="variant">${esc(names(s))}${isCustom(m.id)?`<span class="tag">${t("custom")}</span>`:""}</p></div>
     <div class="c-cost"><strong>${kr(k.month)}</strong><span>${t("totalPerMonth")}</span>${gradeEl(r.g,false)}</div>
   </div>
-  <div class="c-chips">${top?`<span class="badge">${badgeL(S.sort)}</span>`:""}${near?r.why.map(w=>`<span class="chip why">${esc(w)}</span>`).join(""):""}<span class="chip cond">${condTxt(s)}</span><span class="chip">${fuelL(s.f)}</span><span class="chip">${typeL(m.t)}</span>${I.lux>1?`<span class="chip lvl">${t("luxLbl")}: ${esc(lvlName("lux",lvlN(s.lux)))}</span>`:""}${I.sport>1?`<span class="chip lvl">${t("sportLbl")}: ${esc(lvlName("sport",lvlN(s.sport)))}</span>`:""}${s.awd?`<span class="chip">${t("awd")}</span>`:""}${s.r?`<span class="chip">${t("range",kmTxt(s.r))}</span>`:""}${m.to?`<span class="chip">${t("usedOnly")}</span>`:""}${LEASE[m.id]?`<span class="chip">${t("leaseChip",kr(LEASE[m.id].fee))}${t("mo")}</span>`:""}</div>
+  <div class="c-chips">${top?`<span class="badge">${badgeL(S.sort)}</span>`:""}${near?r.why.map(w=>`<span class="chip why">${esc(w)}</span>`).join(""):""}<span class="chip cond">${condTxt(s)}</span><span class="chip">${fuelL(s.f)}</span><span class="chip">${typeL(m.t)}</span>${I.lux>1?`<span class="chip lvl">${t("luxLbl")}: ${esc(lvlName("lux",lvlN(s.lux)))}</span>`:""}${I.sport>1?`<span class="chip lvl">${t("sportLbl")}: ${esc(lvlName("sport",lvlN(s.sport)))}</span>`:""}${s.awd?`<span class="chip">${t("awd")}</span>`:""}${s.r?`<span class="chip">${t("range",kmTxt(s.r))}</span>`:""}${m.to?`<span class="chip">${t("usedOnly")}</span>`:""}${LEASE[m.id]?leaseChip(m,I):""}</div>
   <dl class="stats">
     <div><dt>${s.age?t("buyUsed"):t("buyNew")}</dt><dd>${kr(s.p)}</dd></div>
     <div><dt>${t("residAfter",I.years)}</dt><dd>${kr(k.resid)}</dd></div>
@@ -3911,12 +3941,13 @@ function renderDetail(E){
         <p class="status ${status.c}">${esc(status.t)}</p>
         <div class="d-month"><strong>${kr(k.month)}</strong><span>${t("monthIf",I.years)}</span></div>
         ${gradeEl(r.g,true)}
+        ${leaseHint(m,I)}
         <div class="lvls">${lvBar("lux",s.lux)}${lvBar("sport",s.sport)}</div>
         <div class="d-chips"><span class="chip cond">${condTxt(s)}</span>${m.to?`<span class="chip">${t("made",m.from,m.to)}</span><span class="chip">${t("lastNew",kr(s.pNew))}</span>`:s.age?`<span class="chip">${t(s.opts.some(o=>o.to)?"newEquiv":"newToday",kr(s.pNew))}</span>`:""}<span class="chip">${esc(names(s))}</span><span class="chip">${fuelL(s.f)}</span>${s.awd?`<span class="chip">${t("awd")}</span>`:""}<span class="chip">${esc(t("consReal",cons(s)))}</span><span class="chip">${esc(t("consOff",consOff(s),s.cyc))}</span>${s.r?`<span class="chip">${s.r<s.rNew?t("rangeUsed",kmTxt(s.r),kmTxt(s.rNew)):t("range",kmTxt(s.r))}</span>`:""}</div>
         <dl class="dl">
           <div><dt>${s.age?t("priceUsed"):t("priceNew")}</dt><dd>${kr(s.p)}</dd></div>
           <div><dt>${t("residAfter",I.years)}</dt><dd>${kr(k.resid)}</dd></div>
-          <div><dt>${t("milEndL")}</dt><dd>${esc(t("milEndV",distTxt(k.milEnd),distTxt(k.milTyp),k.milF))}</dd></div>
+          <div><dt>${t("milEndL")}</dt><dd class="wrap">${esc(t("milEndV",distTxt(k.milEnd),distTxt(k.milTyp),k.milF))}</dd></div>
           <div><dt>${t("totalOn",I.years)}</dt><dd>${kr(k.total)}</dd></div>
           <div><dt>${t("gEnergy")}</dt><dd>${energyTxt(r.g.ePerMil)}</dd></div>
           <div><dt>${t("depMo")}</dt><dd>${kr(k.depM)}</dd></div>
@@ -4168,7 +4199,7 @@ $("jump").addEventListener("click",()=>{$("headline").scrollIntoView({block:"sta
 $("howBtn").addEventListener("click",e=>{const p=$("how"),o=p.hidden;p.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)fillAge()});
 document.querySelector(".results").addEventListener("click",e=>{
   const o=e.target.closest("[data-open]");
-  if(o){openDetail(o.dataset.open,o.id);return}
+  if(o){openDetail(o.dataset.open,o.id);const sec=o.dataset.sec&&$(o.dataset.sec);if(sec)sec.scrollIntoView({block:"start"});return}
   const tb=e.target.closest("[data-tip]");
   if(tb){
     const tip=S.tips[+tb.dataset.tip];if(!tip)return;
@@ -4193,6 +4224,7 @@ dlg.addEventListener("close",onClosed);
 dlg.addEventListener("click",e=>{
   if(e.target===dlg){closeDetail();return}
   if(e.target.closest("#d-close")){closeDetail();return}
+  if(e.target.closest("#d-lease")){const h=$("ls-h");if(h)h.scrollIntoView({block:"start",behavior:reduced()?"auto":"smooth"});return}
   if(e.target.closest("#d-reset")){const id=S.openId;delete S.sel[id];delete S.year[id];S.userMotor.delete(id);update();const c=$("d-close");if(c)c.focus({preventScroll:true})}
 });
 const onDlgChange=e=>{

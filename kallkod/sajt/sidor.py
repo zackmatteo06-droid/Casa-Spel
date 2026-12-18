@@ -380,6 +380,7 @@ def model_page(data, m, lang, similar):
     legend = "".join(f'<li><i style="background:var(--c-{c})"></i>{n}: {kr(v, lang)}{t["mo"]}</li>' for c, n, v in parts)
     body = [crumbs(path, lang, [("CarDep", P["home"][lang]), (t["cars"], P["cars"][lang]), (name, None)]),
             f'<section class="hero"><div><h1>{esc(L["h1"](name))}</h1><p class="lead">{esc(L["lead"](name, row["year"], mo, ""))}</p>{kpis}'
+            + (lease_hero(data, m, lang) if m.get("lease") else "") +
             f'<div class="btns"><a class="btn" href="{app_link}">{L["cta"]}</a><a class="btn ghost" href="{cars_link}#{m["type"].lower()}">{esc(L["ctaAll"](t["typePl"][m["type"]]))}</a></div></div>{figure}</section>',
             f'<h2>{L["hCost"]}</h2><div class="tblwrap" tabindex="0" role="region" aria-label="{L["hCost"]}"><table class="tbl"><thead><tr><th>{L["cYear"]}</th><th class="num">{L["cMonth"]}</th><th>{L["cGrade"]}</th>'
             f'<th class="num">{L["cPrice"]}</th><th style="min-width:11em">{L["cVer"]}</th></tr></thead><tbody>{rows}</tbody></table></div><p class="small muted">{esc(sc)}</p>'
@@ -494,7 +495,11 @@ L_LEASE = {
         "sameIns": lambda a: (f"Försäkringen måste tecknas genom leasingbolaget för {a} i månaden; köper du räknar vi med vår uppskattning för helförsäkring. "
                               "Drivmedel och skatt är desamma. Övermil och onormalt slitage betalas när leasingbilen lämnas tillbaka, och byter du in en köpt bil "
                               "hos en handlare får du oftast mindre än annonspriset."),
-        "cta": "Räkna med din egen körsträcka och ränta", "all": "Alla leasingbilar jämförda"},
+        "cta": "Räkna med din egen körsträcka och ränta", "all": "Alla leasingbilar jämförda",
+        "hT": "Leasa eller köpa ny?", "hL": lambda d: f"Leasa är billigast, {d} mindre per månad",
+        "hB": lambda d: f"Köpa är billigast, {d} mindre per månad", "hS": "Ungefär lika, under 100 kr skillnad per månad",
+        "hSub": lambda n, f, y, d: f"{n} från {f} i månaden, jämfört med att köpa samma bil ny och sälja den efter {y} år. Allt inräknat, {d} per år.",
+        "hA": "Se uträkningen"},
  "en": {"h": "Lease or buy new?", "col": "Per month", "lease": "Lease", "buy": "Buy",
         "intro": lambda c, mil, rate: (f"{c['n']} offers the {c['v']} from {kr(c['fee'], 'en')} a month for {c['mon']} months and {dist(c['mil'], 'en')} a year. "
                                        f"Here is what that costs compared with buying the same car new for {kr(c['price'], 'en')} and selling it after {c['mon']} months, "
@@ -519,7 +524,11 @@ L_LEASE = {
         "sameIns": lambda a: (f"Insurance must be taken out through the leasing company for {a} a month; if you buy, we use our estimate for comprehensive insurance. "
                               "Fuel and tax are the same. Excess mileage and abnormal wear are charged when you hand back a leased car, and trading in a car you own "
                               "at a dealer usually gets you less than the ad price."),
-        "cta": "Calculate with your own distance and interest", "all": "All lease cars compared"},
+        "cta": "Calculate with your own distance and interest", "all": "All lease cars compared",
+        "hT": "Lease or buy new?", "hL": lambda d: f"Leasing is cheaper, {d} less a month",
+        "hB": lambda d: f"Buying is cheaper, {d} less a month", "hS": "About the same, under SEK 100 a month apart",
+        "hSub": lambda n, f, y, d: f"{n} from {f} a month, compared with buying the same car new and selling it after {y} years. All costs included, {d} a year.",
+        "hA": "See the calculation"},
 }
 
 
@@ -565,6 +574,21 @@ def lease_table(c, lang, mil, rate, label):
     trs += f'<tr><td>{esc(L["totN"](c["mon"]))}</td><td class="num">{k(lm * c["mon"])}</td><td class="num">{k(bm * c["mon"])}</td></tr>'
     return (f'<div class="tblwrap" tabindex="0" role="region" aria-label="{esc(label)}"><table class="tbl lease"><thead><tr><th>{L["col"]}</th>'
             f'<th class="num">{L["lease"]}</th><th class="num">{L["buy"]}</th></tr></thead><tbody>{trs}</tbody></table></div>')
+
+
+def lease_hero(data, m, lang):
+    """kort besked högst upp på modellsidan: billigare att leasa eller att köpa samma bil ny, med länk till uträkningen"""
+    c, L = m["lease"], L_LEASE[lang]
+    d = lease_diff(c)
+    if abs(d) < 100:
+        cls, head = "", L["hS"]
+    elif d < 0:
+        cls, head = " win", L["hL"](kr(-d, lang))
+    else:
+        cls, head = " buy", L["hB"](kr(d, lang))
+    sub = L["hSub"](c["n"], kr(c["fee"], lang), c["mon"] // 12, dist(data["lease"]["mil"], lang))
+    return (f'<a class="lh{cls}" href="#leasa"><span class="lh-t">{L["hT"]}</span><strong>{esc(head)}</strong>'
+            f'<span class="lh-s">{esc(sub)}</span><span class="lh-a">{L["hA"]} →</span></a>')
 
 
 def lease_block(data, m, lang, path):
@@ -971,12 +995,22 @@ def manifests():
         (APP / folder / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def img_version():
+    """kort kontrollsumma över bilbilderna: bildcachen i service workern byts när en bild ändras, annars ser återkommande besökare gamla bilder"""
+    h = hashlib.sha256()
+    for folder in ("img/foto", "img/bilar"):
+        for f in sorted((APP / folder).glob("*")):
+            if f.is_file():
+                h.update(f.name.encode()); h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+
+
 def service_worker(version):
     core = ["./", "en/", "bil/", "en/cars/", "assets/site.css", "assets/fonts.css", "assets/site.js", "assets/fonts/archivo.woff2",
             "assets/fonts/ibm-plex-sans.woff2", "assets/fonts/ibm-plex-mono.woff2", "favicon.svg", "manifest.webmanifest"]
     js = f"""/* CarDep service worker: sidan laddar snabbare och fungerar utan uppkoppling.
    Sidor: nätet först, sparad kopia om nätet saknas. Bilder och typsnitt: sparad kopia först. Chatten (/api/) går aldrig via cachen. */
-const V="cardep-{version}",IMG="cardep-img-1",CORE={json.dumps(core)};
+const V="cardep-{version}",IMG="cardep-img-{img_version()}",CORE={json.dumps(core)};
 self.addEventListener("install",e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))}});
 self.addEventListener("activate",e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))}});
 async function trim(c,max){{const ks=await c.keys();for(let i=0;i<ks.length-max;i++)await c.delete(ks[i])}}

@@ -24,11 +24,31 @@ BASE_STYLE = ('<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bot
               'body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>')
 NAV_STYLE = ('<style>.hnav{display:flex;align-items:center;gap:18px;margin:0 auto 0 28px;font-size:.9rem}'
              '.hnav a{color:var(--ink);text-decoration:none;font-weight:500}.hnav a:hover{color:var(--accent);text-decoration:underline}'
-             '@media (max-width:900px){.hnav{display:none}}'
+             '@media (max-width:900px){.topbar .shell{flex-wrap:wrap;row-gap:6px}.topbar .tright{flex:1 1 0}.hnav{order:3;flex:1 0 100%;margin:0;gap:18px;overflow-x:auto;white-space:nowrap;'
+             'scrollbar-width:none;padding:1px 0 2px;font-size:.88rem}.hnav::-webkit-scrollbar{display:none}}'
              '.fnav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:.88rem}.fnav a{color:var(--muted)}'
              '.nojs{max-width:640px;margin:24px auto;padding:0 16px}'
              '.guide .shell{padding:16px 0 44px;border-top:1px solid var(--line);margin-top:28px}.guide h2{font:700 1.3rem/1.2 var(--f-display);letter-spacing:-.01em;margin:28px 0 8px}'
-             '.guide p{margin:0;color:var(--muted);max-width:70ch}.guide a{color:var(--accent)}</style>')
+             '.guide p{margin:0;color:var(--muted);max-width:70ch}.guide a{color:var(--accent)}'
+             # privatleasing direkt på startsidan
+             '.lz .shell{padding-top:18px}.lz-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px}'
+             '.lz-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:12px}'
+             '.lz-k{margin:0 0 2px;font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}'
+             '.lz h2{margin:0;font:800 1.25rem/1.2 var(--f-display);letter-spacing:-.01em}.lz-head p{margin:5px 0 0;color:var(--muted);font-size:.9rem;max-width:72ch}'
+             '.lz-all{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.9rem;padding:9px 16px;border-radius:999px;text-decoration:none;white-space:nowrap}'
+             '.lz-all:hover{filter:brightness(1.08)}'
+             '.lz-list{list-style:none;margin:0 -18px;padding:2px 18px 6px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(178px,196px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:thin}'
+             '.lz-list li{scroll-snap-align:start;display:flex}'
+             '.lz-list a{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--surface)}'
+             '.lz-list a:hover{border-color:var(--accent)}'
+             '.lz-pic{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;margin-bottom:4px;border-radius:8px;background:linear-gradient(180deg,var(--tile-hi),var(--tile));overflow:hidden}'
+             '.lz-pic img{width:100%;height:100%;object-fit:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}'
+             '.lz-n{font:700 .92rem/1.25 var(--f-display)}.lz-f{font-size:.82rem;color:var(--muted);margin-bottom:7px}'
+             '.lz-v{margin-top:auto;display:flex;flex-direction:column;font-size:.75rem;line-height:1.35;padding:6px 9px;border-radius:9px;background:var(--bg);color:var(--muted)}'
+             '.lz-v b{font-size:.82rem;color:var(--ink)}.lz-v.win{background:var(--good-soft);color:var(--good)}.lz-v.win b{color:var(--good)}'
+             '@media (min-width:1100px){.lz-list{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;margin:0;padding:2px 0 4px}.lz-list li:nth-child(n+7){display:none}}'
+             '@media (max-width:620px){.lz-box{padding:14px 14px 12px}.lz-list{margin:0 -14px;padding:2px 14px 6px;scroll-padding:0 14px;grid-auto-columns:46%}.lz-v{font-size:.72rem;padding:5px 8px}.lz h2{font-size:1.12rem}.lz-all{padding:8px 14px}}'
+             '</style>')
 
 MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
 
@@ -62,6 +82,36 @@ def guide_sv(data):
             f'    <p>Det beror på bilens ålder, utförande, din körsträcka och hur länge du behåller den. Jämför <a href="bil/{ex[0][0]["id"]}/">{names[0]}</a> och <a href="bil/{ex[1][0]["id"]}/">{names[1]}</a> '
             '    eller se <a href="topplistor/">de billigaste SUV:arna, kombibilarna, elbilarna och nya bilarna</a>. Läs <a href="metod/">hur bilkostnaden beräknas och vilka källor som används</a> innan du väljer bil.</p>\n'
             '  </div>\n</section>\n')
+
+
+LZ = {"sv": {"k": "Privatleasing", "h": "Leasa eller köpa ny bil?",
+              "p": lambda n, nl, d: f"Märkenas privatleasing för {n} nya bilar jämfört med att köpa samma bil. Leasa är billigast för {nl} av dem, allt inräknat, vid {d} per år.",
+              "all": lambda n: f"Alla {n} leasingbilar", "fee": lambda v: f"från {v}/mån",
+              "L": lambda v: ("Leasa billigast", f"{v}/mån mindre"), "B": lambda v: ("Köpa billigast", f"{v}/mån mindre"), "S": ("Ungefär lika", "under 100 kr/mån skillnad"), "aria": "Billigaste privatleasingen"},
+      "en": {"k": "Private leasing", "h": "Lease or buy a new car?",
+              "p": lambda n, nl, d: f"The brands' private lease offers for {n} new cars compared with buying the same car. Leasing is cheaper for {nl} of them, all costs included, at {d} a year.",
+              "all": lambda n: f"All {n} lease cars", "fee": lambda v: f"from {v}/mo",
+              "L": lambda v: ("Leasing cheaper", f"{v}/mo less"), "B": lambda v: ("Buying cheaper", f"{v}/mo less"), "S": ("About the same", "under SEK 100/mo apart"), "aria": "Cheapest private leases"}}
+
+
+def lease_teaser(data, lang, n_cars=12):
+    """Privatleasing direkt under rubriken på startsidan: de lägsta leasingavgifterna och om det är billigare att leasa eller köpa samma bil ny."""
+    ms = [m for m in (data or {}).get("models", []) if m.get("lease")]
+    if not ms:
+        return ""
+    L, path = LZ[lang], P["home"][lang]
+    k = lambda v: sidor.kr(v, lang)
+    nl = sum(1 for m in ms if sidor.lease_diff(m["lease"]) <= -100)
+    items = []
+    for m in sorted(ms, key=lambda m: (m["lease"]["fee"], sidor.lease_diff(m["lease"])))[:n_cars]:
+        c, d = m["lease"], sidor.lease_diff(m["lease"])
+        cls, v = ("", L["S"]) if abs(d) < 100 else (" win", L["L"](k(-d))) if d < 0 else ("", L["B"](k(d)))
+        items.append(f'      <li><a href="{rel(path, sidor.car_path(m["id"], lang))}#leasa"><span class="lz-pic">{sidor.car_img(path, m, lang)}</span>'
+                     f'<span class="lz-n">{esc(sidor.full_name(m, lang))}</span><span class="lz-f">{L["fee"](k(c["fee"]))}</span><span class="lz-v{cls}"><b>{v[0]}</b>{v[1]}</span></a></li>\n')
+    return (f'<section class="lz gut" aria-labelledby="lz-h">\n  <div class="shell"><div class="lz-box">\n'
+            f'    <div class="lz-head"><div><p class="lz-k">{L["k"]}</p><h2 id="lz-h">{L["h"]}</h2><p>{esc(L["p"](len(ms), nl, sidor.dist(data["lease"]["mil"], lang)))}</p></div>'
+            f'<a class="lz-all" href="{rel(path, P["lease"][lang])}">{L["all"](len(ms))} →</a></div>\n'
+            f'    <ul class="lz-list" aria-label="{L["aria"]}">\n' + "".join(items) + '    </ul>\n  </div></div>\n</section>\n')
 
 
 def app_page(lang, i18n=None, data=None):
@@ -106,6 +156,7 @@ def app_page(lang, i18n=None, data=None):
     body_src = body_src.replace('<footer class="foot gut">\n  <div class="shell">', f'<footer class="foot gut">\n  <div class="shell">\n    <nav class="fnav" aria-label="{t["footAria"]}">{fnav}</nav>', 1)
     nojs = {"sv": f'Kalkylatorn behöver JavaScript. Du kan ändå läsa om varje bil under <a href="{rel(path, P["cars"]["sv"])}">Alla bilar</a>.',
             "en": f'The calculator needs JavaScript. You can still read about every car under <a href="{rel(path, P["cars"]["en"])}">All cars</a>.'}[lang]
+    body_src = body_src.replace('<main class="gut">', lease_teaser(data, lang) + '<main class="gut">', 1)
     if lang == "sv":
         body_src = body_src.replace("</main>\n", "</main>\n" + guide_sv(data), 1)
     doc = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n{head}\n' + head_src + "\n</head>\n<body>\n"
