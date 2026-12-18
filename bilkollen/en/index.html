@@ -19,7 +19,7 @@
 <link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-drVAMPZrv3CUCQDVT1CqTPwI7iKuR8D0YwbMmuIawVg=' 'sha256-YR8qSUOvXyZHxoGchfgApe8Ql69pZfgqqNBDIefN01Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r2mGIGmWm3+uWj85LT4Sw0YE6/1WmAduIkGnk+jH94s=' 'sha256-YR8qSUOvXyZHxoGchfgApe8Ql69pZfgqqNBDIefN01Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <script type="application/json" id="bk-page">{"lang": "en", "alt": "../", "img": "../img/bilar/", "cars": "../en/cars/", "chat": null, "title": "CarDep – what does the car really cost per month?"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CarDep", "url": "https://cardep.se/", "inLanguage": "en", "description": "Compare what 189 car models cost per month in Sweden: depreciation, fuel, servicing, insurance and tax. Used and new prices from Swedish ads, and a value grade from A to E."}, {"@type": "WebApplication", "name": "CarDep", "url": "https://cardep.se/en/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "en", "description": "Compare what 189 car models cost per month in Sweden: depreciation, fuel, servicing, insurance and tax. Used and new prices from Swedish ads, and a value grade from A to E.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "SEK"}}, {"@type": "Organization", "name": "CarDep", "url": "https://cardep.se/", "logo": "https://cardep.se/icon-512.png"}]}</script>
 <script src="../assets/site.js" defer></script>
@@ -348,6 +348,8 @@ dialog.sheet::backdrop{background:rgba(8,14,11,.55)}
 .dl div{padding:8px 0;border-top:1px solid var(--line);min-width:0}
 .dl dt{font-size:.74rem;color:var(--muted)}
 .dl dd{margin:0;font:500 1rem var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* längre text (miltal när du säljer, batterigaranti) radbryts i stället för att flyta in i grannrutan på mobilen */
+.dl dd.txt{white-space:normal;overflow-wrap:anywhere;font-size:.9rem;line-height:1.35}
 .grp{border:0;margin:0;padding:0;min-width:0}
 .grp + .grp{margin-top:16px}
 .grp legend{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0}
@@ -4035,13 +4037,13 @@ function renderDetail(E){
         <dl class="dl">
           <div><dt>${s.age?t("priceUsed"):t("priceNew")}</dt><dd>${kr(s.p)}</dd></div>
           <div><dt>${t("residAfter",I.years)}</dt><dd>${kr(k.resid)}</dd></div>
-          <div><dt>${t("milEndL")}</dt><dd>${esc(t("milEndV",distTxt(k.milEnd),distTxt(k.milTyp),k.milF))}</dd></div>
+          <div><dt>${t("milEndL")}</dt><dd class="txt">${esc(t("milEndV",distTxt(k.milEnd),distTxt(k.milTyp),k.milF))}</dd></div>
           <div><dt>${t("totalOn",I.years)}</dt><dd>${kr(k.total)}</dd></div>
           <div><dt>${t("gEnergy")}</dt><dd>${energyTxt(r.g.ePerMil)}</dd></div>
           <div><dt>${t("depMo")}</dt><dd>${kr(k.depM)}</dd></div>
           <div><dt>${t("runMo")}</dt><dd>${kr(k.runM)}</dd></div>
           ${k.adb?`<div><dt>${t("adbL")}</dt><dd>${esc(t("adbV",kr(k.adb/k.mo)))}</dd></div>`:""}
-          ${s.f==="E"||s.f==="P"?`<div><dt>${t("sohL")}</dt><dd>${t("sohV",Math.round(s.soh*100))}</dd></div><div><dt>${t("bwL")}</dt><dd>${esc(t("bwV",s.bw[0],distTxt(s.bw[1]),s.age<s.bw[0]&&s.mil<s.bw[1]))}</dd></div>`:""}
+          ${s.f==="E"||s.f==="P"?`<div><dt>${t("sohL")}</dt><dd>${t("sohV",Math.round(s.soh*100))}</dd></div><div><dt>${t("bwL")}</dt><dd class="txt">${esc(t("bwV",s.bw[0],distTxt(s.bw[1]),s.age<s.bw[0]&&s.mil<s.bw[1]))}</dd></div>`:""}
           ${s.r?`<div><dt>${t("rNowL")}</dt><dd>${t("approx",kmTxt(s.r))}</dd></div><div><dt>${t("rRealL")}</dt><dd>${t("approx",kmTxt(s.rReal))}</dd></div>`:""}
         </dl>
         ${s.f==="E"||s.f==="P"?`<p class="note">${esc(t(s.f==="E"?"battNoteE":"battNoteP",Math.round(s.soh*100),kmTxt(s.rNew||0)))}</p>`:""}
