@@ -8,6 +8,6 @@ __pycache__/
 .cache/
 katalog.txt
 bildgenerator/out/
-# app/ byggs av bygg.py; bara källfilen versionshanteras (bilder, ikoner, typsnitt och css hämtas från ../bilkollen)
+# app/ byggs av bygg.py (bilder, ikoner, typsnitt och css hämtas från ../bilkollen). Även app/bilkalkyl.html är genererad:
+# källan är kalkylator/bilkalkyl.html (kod, texter, formler) och data/ (bilar, annonsdata, leasing, foton)
 app/*
-!app/bilkalkyl.html

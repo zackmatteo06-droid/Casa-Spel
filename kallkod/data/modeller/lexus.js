@@ -1,0 +1,13 @@
+/* Lexus: modeller. Formatet beskrivs i data/LÄSMIG.md. */
+ {id:"lexus-nx",b:"Lexus",n:"NX",t:"SUV",from:2022,p:481700,col:"#6b5d4f",dep:.12,ins:8000,svc:4200,trunk:520,ncap:5,rel:5,war:10,
+  design:4,comf:4,shape:"cross D lux",
+  pro:"Mycket driftsäker och tyst premiumhybrid.",con:"Krånglig pekskärm och mindre bagage än konkurrenterna.",
+  pe:"Very reliable, quiet premium hybrid.",ce:"Fiddly touchscreen and a smaller boot than rivals.",
+  g:[{k:"Motor",o:[{n:"350h 244",f:"H",c:5.8,hp:244,acc:8.7},{n:"350h AWD 244",p:30000,f:"H",c:6.0,hp:244,acc:7.7,awd:1},{n:"450h+ laddhybrid 309",p:123700,f:"P",c:1.8,e:16,hp:309,acc:6.3,awd:1}]},
+     {k:"Utrustning",o:[{n:"Comfort",d:"Navigation, adaptiv farthållare"},{n:"Executive",p:50000,d:"Läder, head-up-display, Mark Levinson-ljud"}]}]},
+ {id:"lexus-rx",b:"Lexus",n:"RX",t:"SUV",from:2023,p:761000,col:"#3d3a36",dep:.13,ins:11400,svc:4800,trunk:612,ncap:null,rel:5,war:10,
+  design:4,comf:4.5,luxAdj:0.5,shape:"suv E lux noclad",
+  pro:"Lyxig, tyst och mycket driftsäker.",con:"Dyr, och sportversionen drar mycket bränsle.",
+  pe:"Luxurious, quiet and very reliable.",ce:"Expensive, and the sporty version uses a lot of fuel.",
+  g:[{k:"Motor",o:[{n:"350h AWD 250",f:"H",c:6.4,hp:250,acc:7.9,awd:1},{n:"450h+ laddhybrid 309",p:62900,f:"P",c:1.8,e:18,hp:309,acc:6.5,awd:1},{n:"500h F Sport 371",p:247800,f:"H",c:8.8,hp:371,acc:6.2,awd:1}]},
+     {k:"Utrustning",o:[{n:"Executive",d:"Läder, head-up-display, 360-kamera"},{n:"Luxury",p:70000,d:"Nappaläder, Mark Levinson-ljud, massagestolar"}]}]},

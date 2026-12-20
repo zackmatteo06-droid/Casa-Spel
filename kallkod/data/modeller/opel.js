@@ -1,0 +1,13 @@
+/* Opel: modeller. Formatet beskrivs i data/LÄSMIG.md. */
+ {id:"opel-corsa",b:"Opel",n:"Corsa",t:"Halvkombi",from:2020,p:234900,col:"#c9a227",dep:.14,ins:5500,svc:3100,trunk:309,ncap:4,rel:3,war:3,
+  design:3,comf:2.5,shape:"hatch B",
+  pro:"Finns med bensin, hybrid och el till bra pris.",con:"Trångt baksäte.",
+  pe:"Available as petrol, hybrid and electric at a good price.",ce:"Cramped rear seat.",
+  g:[{k:"Motor",o:[{n:"1.2 75 manuell",to:2023,f:"B",c:5.3,hp:75,acc:13.2},{n:"Hybrid 100",p:55000,f:"H",c:4.6,hp:100,acc:10.7,y:2024},{n:"Electric 156",p:85000,f:"E",e:15.4,hp:156,acc:8.2,r:400}]},
+     {k:"Utrustning",o:[{n:"Edition",d:"Pekskärm, farthållare"},{n:"GS",p:10000,d:"Sportstolar, backkamera, 17-tumsfälg"}]}]},
+ {id:"opel-astra-st",b:"Opel",n:"Astra Sports Tourer",t:"Kombi",from:2022,p:389900,col:"#7d868f",dep:.16,ins:5900,svc:3800,trunk:597,ncap:4,rel:3,war:3,
+  design:4,comf:3,shape:"wagon C norails",
+  pro:"Stort bagage och finns både som laddhybrid och elbil.",con:"Snabb värdeminskning och fyra stjärnor i Euro NCAP.",
+  pe:"Big boot, and available as both a plug-in hybrid and an electric car.",ce:"Fast depreciation and four stars in Euro NCAP.",
+  g:[{k:"Motor",o:[{n:"Hybrid 145",f:"H",c:5.0,hp:145,acc:9.6},{n:"1.5 BlueHDi 130",p:10000,f:"D",c:4.7,hp:130,acc:10.6},{n:"Laddhybrid 195",p:80000,f:"P",c:1.0,e:15,hp:195,acc:7.7,trunk:516},{n:"Electric 156",p:110000,f:"E",e:15.6,r:413,hp:156,acc:9.5,trunk:516}]},
+     {k:"Utrustning",o:[{n:"Edition",d:"Navigation, backkamera"},{n:"GS",p:50000,d:"Sportpaket, Intelli-Lux LED, 18-tumsfälg"}]}]},

@@ -1,0 +1,13 @@
+/* MG: modeller. Formatet beskrivs i data/LÄSMIG.md. */
+ {id:"mg5",b:"MG",n:"MG5 Electric",t:"Kombi",from:2021,to:2024,p:404200,col:"#5b6370",dep:.19,ins:9100,svc:2400,trunk:479,ncap:5,rel:3,war:7,
+  design:2,comf:3,shape:"wagon C norails",
+  pro:"Billigaste elkombin och lång garanti.",con:"Snabb värdeminskning.",
+  pe:"Cheapest electric estate, with a long warranty.",ce:"Fast depreciation.",
+  g:[{k:"Batteri och motor",o:[{n:"Standard Range 50 kWh",f:"E",e:17,hp:177,acc:7.7,r:320},{n:"Long Range 61 kWh",p:17800,f:"E",e:17.5,hp:156,acc:7.7,r:400}]},
+     {k:"Utrustning",o:[{n:"Comfort",d:"Navigation, backkamera"},{n:"Luxury",p:21400,d:"Konstläder, 360-kamera"}]}]},
+ {id:"mg4",b:"MG",n:"MG4",t:"Halvkombi",from:2023,to:2024,p:364900,col:"#4d8a8a",dep:.20,ins:8300,svc:2300,trunk:363,ncap:5,rel:3,war:7,
+  design:3,comf:3,shape:"hatch C h-2",
+  pro:"Billig elbil med bakhjulsdrift och sju års garanti.",con:"Snabb värdeminskning och enkel interiör.",
+  pe:"Cheap rear-wheel-drive EV with a seven-year warranty.",ce:"Fast depreciation and a basic interior.",
+  g:[{k:"Batteri och motor",o:[{n:"Standard 51 kWh",f:"E",e:16,hp:170,acc:7.7,r:350},{n:"Long Range 64 kWh",p:30000,f:"E",e:16.5,hp:204,acc:7.9,r:435},{n:"Extended Range 77 kWh",p:83900,f:"E",e:16.8,hp:245,acc:6.5,r:520,y:2024}]},
+     {k:"Utrustning",o:[{n:"Comfort",d:"Navigation, adaptiv farthållare"},{n:"Luxury",p:30100,d:"360-kamera, eluppvärmd ratt"}]}]},

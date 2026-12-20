@@ -1,0 +1,13 @@
+/* Suzuki: modeller. Formatet beskrivs i data/LÄSMIG.md. */
+ {id:"suzuki-swift",b:"Suzuki",n:"Swift",t:"Halvkombi",from:2024,p:244900,col:"#2f6fb0",dep:.12,ins:5500,svc:2800,trunk:265,ncap:3,rel:5,war:3,
+  design:3,comf:2,shape:"hatch A",
+  pro:"Snål, lätt och mycket driftsäker.",con:"Litet bagage och tre stjärnor i Euro NCAP.",
+  pe:"Frugal, light and very reliable.",ce:"Small boot and three stars in Euro NCAP.",
+  g:[{k:"Motor",o:[{n:"1.2 mild hybrid 83 manuell",f:"B",c:4.4,hp:83,acc:12.5},{n:"1.2 mild hybrid 83 AllGrip",p:25000,f:"B",c:4.8,hp:83,acc:13.0,awd:1}]},
+     {k:"Utrustning",o:[{n:"Select",d:"Backkamera, adaptiv farthållare"},{n:"Inclusive",p:15000,d:"Navigation, 16-tumsfälg"}]}]},
+ {id:"suzuki-vitara",b:"Suzuki",n:"Vitara",t:"SUV",from:2019,p:284900,col:"#5f7d55",dep:.12,ins:4800,svc:3000,trunk:375,ncap:5,rel:4.5,war:3,
+  design:3,comf:2.5,shape:"cross B",
+  pro:"Billig, pålitlig och finns med fyrhjulsdrift.",con:"Enkel interiör och litet bagage.",
+  pe:"Cheap, reliable and available with all-wheel drive.",ce:"Basic interior and a small boot.",
+  g:[{k:"Motor",o:[{n:"1.4T 129 mildhybrid manuell",f:"B",c:5.7,hp:129,acc:9.5},{n:"1.4T 129 mildhybrid automat",p:25000,f:"B",c:6.0,hp:129,acc:9.6},{n:"1.4T 129 mildhybrid 4x4",p:30000,f:"B",c:6.0,hp:129,acc:10.2,awd:1}]},
+     {k:"Utrustning",o:[{n:"Select",d:"Backkamera, adaptiv farthållare"},{n:"Inclusive",p:25000,d:"Navigation, skinnklädsel, panoramatak"}]}]},

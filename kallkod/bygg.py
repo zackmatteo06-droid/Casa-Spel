@@ -13,10 +13,11 @@ modellsidorna och topplistorna. Adressen, chattens adress och kontaktlänken st�
 """
 import json, re, shutil, subprocess, sys
 
+import sammanfoga
 from sajt import data as sdata, sidor
 from sajt.sidor import APP, P, SITE, CFG, T, esc, rel, head_common, csp, script_hashes, chat_origin, crumbs_ld
 
-src = (APP / "bilkalkyl.html").read_text(encoding="utf-8")
+src = sammanfoga.skriv()                             # mallen + data/ → app/bilkalkyl.html
 assert 'const LANG_DEFAULT="sv";' in src
 cut = src.index("</style>") + len("</style>")        # första <style> i <head>, resten i <body>
 
