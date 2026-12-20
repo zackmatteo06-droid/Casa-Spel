@@ -11,7 +11,7 @@
 Modellsidorna räknas med appens egen kalkyl via macOS inbyggda JavaScript (osascript). Utan macOS byggs allt utom
 modellsidorna och topplistorna. Adressen, chattens adress och kontaktlänken står i sajt.json.
 """
-import json, re, shutil, subprocess, sys
+import json, pathlib, re, shutil, subprocess, sys
 
 import sammanfoga
 from sajt import data as sdata, sidor
@@ -169,6 +169,17 @@ def app_page(lang, i18n=None, data=None):
 
 
 def main():
+    # databasen kontrolleras först: fel stoppar bygget (verktyg/kontrollera.py)
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "verktyg"))
+    import kontrollera
+    fel, varn = kontrollera.kontrollera()
+    for t in varn:
+        print("varning:", t)
+    if fel:
+        for t in fel:
+            print("FEL:", t)
+        raise SystemExit(f"{len(fel)} fel i databasen: bygget avbröts (se data/LÄSMIG.md)")
+    print(f"databasen: {len(varn)} varningar, inga fel")
     data = sdata.load()
     for lang in ("sv", "en"):
         app_page(lang, (data or {}).get("i18n"), data)

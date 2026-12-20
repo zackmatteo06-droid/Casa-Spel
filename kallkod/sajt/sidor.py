@@ -319,7 +319,8 @@ L_MODEL = {
         "hUsed": "Begagnatpriser i annonser", "uYear": "Årsmodell", "uPrice": "Medianpris", "uAds": "Annonser", "uMil": "Typiskt miltal",
         "thinNote": "Årsmodeller med varningstriangel har färre än fem annonser att räkna på, så priset är osäkert.", "uNote": lambda src: f"Medianpriset i svenska annonser per årsmodell i oktober 2026 (källa: {src}). Annonspriser är utgångspriser, och slutpriset kan bli lägre.",
         "mil": lambda v: f"{nf(v, 'sv')} mil", "hEng": "Motorer och versioner", "eName": "Motor", "eFuel": "Drivmedel", "eHp": "Effekt", "eAcc": "0–100 km/h",
-        "eCons": "Förbrukning (WLTP)", "eRange": "Räckvidd", "eYears": "Årsmodeller", "ePrice": "Pristillägg", "hp": lambda v: f"{v} hk", "s": lambda v: f"{str(v).replace('.', ',')} s",
+        "eCons": lambda c: f"Förbrukning ({c})", "eRange": "Räckvidd", "eYears": "Årsmodeller", "ePrice": "Pristillägg", "hp": lambda v: f"{v} hk ({round(v * 0.7355)} kW)",
+        "eTr": "Växellåda", "eDr": "Drivning", "tr": {"A": "Automat", "M": "Manuell"}, "dr": {"F": "Framhjulsdrift", "R": "Bakhjulsdrift", "4": "Fyrhjulsdrift"}, "s": lambda v: f"{str(v).replace('.', ',')} s",
         "km": lambda v: f"{nf(v, 'sv')} km", "other": "Övriga val", "hFacts": "Fakta", "fType": "Kaross", "fYears": "Årsmodeller", "fNew": "Nypris från",
         "fLast": "Senaste nypris", "fTrunk": "Bagage", "fNcap": "Euro NCAP", "fWar": "Nybilsgaranti", "fRel": "Driftsäkerhet", "fIns": "Helförsäkring, uppskattning",
         "fSvc": "Service, uppskattning", "perYear": "/år", "stars": lambda v: f"{v} av 5 stjärnor", "notTested": "inte testad", "years": lambda v: f"{v} år",
@@ -338,7 +339,8 @@ L_MODEL = {
         "hUsed": "Used prices in ads", "uYear": "Model year", "uPrice": "Median price", "uAds": "Ads", "uMil": "Typical mileage",
         "thinNote": "Model years with a warning triangle have fewer than five ads to go on, so the price is uncertain.", "uNote": lambda src: f"The median price in Swedish ads by model year in October 2026 (source: {src}). Ad prices are asking prices, and the final price may be lower.",
         "mil": lambda v: f"{nf(v * 10, 'en')} km", "hEng": "Engines and versions", "eName": "Engine", "eFuel": "Fuel", "eHp": "Power", "eAcc": "0–100 km/h",
-        "eCons": "Consumption (WLTP)", "eRange": "Range", "eYears": "Model years", "ePrice": "Extra cost", "hp": lambda v: f"{v} hp", "s": lambda v: f"{v} s",
+        "eCons": lambda c: f"Consumption ({c})", "eRange": "Range", "eYears": "Model years", "ePrice": "Extra cost", "hp": lambda v: f"{v} hp ({round(v * 0.7355)} kW)",
+        "eTr": "Gearbox", "eDr": "Drive", "tr": {"A": "Automatic", "M": "Manual"}, "dr": {"F": "Front-wheel drive", "R": "Rear-wheel drive", "4": "All-wheel drive"}, "s": lambda v: f"{v} s",
         "km": lambda v: f"{nf(v, 'en')} km", "other": "Other options", "hFacts": "Facts", "fType": "Body", "fYears": "Model years", "fNew": "New from",
         "fLast": "Last new price", "fTrunk": "Boot", "fNcap": "Euro NCAP", "fWar": "New-car warranty", "fRel": "Reliability", "fIns": "Comprehensive insurance, estimate",
         "fSvc": "Servicing, estimate", "perYear": "/yr", "stars": lambda v: f"{v} of 5 stars", "notTested": "not tested", "years": lambda v: f"{v} years",
@@ -398,7 +400,12 @@ def model_page(data, m, lang, similar):
                     f'<th class="num">{L["uAds"]}</th><th class="num">{L["uMil"]}</th></tr></thead><tbody>{trs}</tbody></table></div>'
                     f'<p class="small muted">{esc(L["uNote"](src_txt(mk["src"], lang)))}</p>')
     eng = m["groups"][0]["o"]
+    # växellåda och drivning: på motorn eller modellen; elbilar och laddhybrider har alltid automat. Kolumnerna visas bara när uppgiften finns
+    tr_of = lambda o: o.get("tr") or m.get("tr") or ("A" if o.get("f") in ("E", "P") else "")
+    dr_of = lambda o: "4" if o.get("awd") else (o.get("dr") or m.get("dr") or "")
+    has_tr, has_dr = any(tr_of(o) for o in eng), any(dr_of(o) for o in eng)
     trs = "".join(f'<tr><td>{esc(o["n"])}</td><td>{t["fuel"].get(o.get("f"), "–")}</td><td class="num">{L["hp"](o["hp"]) if o.get("hp") else "–"}</td>'
+                  + (f'<td>{L["tr"].get(tr_of(o), "–")}</td>' if has_tr else "") + (f'<td>{L["dr"].get(dr_of(o), "–")}</td>' if has_dr else "") +
                   f'<td class="num">{L["s"](o["acc"]) if o.get("acc") else "–"}</td><td>{cons_txt(o, lang)}</td><td class="num">{L["km"](o["r"]) if o.get("r") else "–"}</td>'
                   f'<td>{year_span(o, m, lang)}</td><td class="num">{option_price(o, lang) or "–"}</td></tr>' for o in eng)
     other = []
@@ -407,7 +414,8 @@ def model_page(data, m, lang, similar):
         opts = ", ".join(esc(o["n"]) + (f" ({option_price(o, lang)})" if o.get("p") else "") for o in g["o"])
         other.append(f"<li><b>{esc(gname)}:</b> {opts}</li>")
     body.append(f'<h2>{L["hEng"]}</h2><div class="tblwrap" tabindex="0" role="region" aria-label="{L["hEng"]}"><table class="tbl"><thead><tr><th>{L["eName"]}</th><th>{L["eFuel"]}</th><th class="num">{L["eHp"]}</th>'
-                f'<th class="num">{L["eAcc"]}</th><th>{L["eCons"]}</th><th class="num">{L["eRange"]}</th><th>{L["eYears"]}</th><th class="num">{L["ePrice"]}</th></tr></thead>'
+                + (f'<th>{L["eTr"]}</th>' if has_tr else "") + (f'<th>{L["eDr"]}</th>' if has_dr else "") +
+                f'<th class="num">{L["eAcc"]}</th><th>{L["eCons"](m.get("cycle") or "WLTP")}</th><th class="num">{L["eRange"]}</th><th>{L["eYears"]}</th><th class="num">{L["ePrice"]}</th></tr></thead>'
                 f'<tbody>{trs}</tbody></table></div>' + (f'<ul>{"".join(other)}</ul>' if other else ""))
     facts = [(L["fType"], typ), (L["fYears"], years_txt(m, lang)),
              (L["fNew"], kr(m["newFrom"], lang)) if m["newFrom"] else (L["fLast"], kr(m["listPrice"], lang)),

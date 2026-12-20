@@ -55,7 +55,7 @@ function __export(){
   out.models.push({id:m.id,brand:m.b,name:m.n,nameEn:m.ne||m.n,type:m.t,from:m.from,to:m.to||null,years:ys,
    newFrom:m.to?null:newFrom(m),listPrice:m.p,ins:m.ins,svc:m.svc,trunk:m.trunk,ncap:m.ncap,rel:m.rel,war:m.war,warMil:(m.g[0].o[0].f==="E"&&WAR_MIL_E[m.b])||WAR_MIL[m.b]||null,
    pro:{sv:m.pro,en:m.pe},con:{sv:m.con,en:m.ce},groups:m.g.map(function(g){return {k:g.k,o:g.o}}),
-   design:DESIGN[m.id]||null,comfort:COMF[m.id]||null,
+   design:DESIGN[m.id]||null,comfort:COMF[m.id]||null,cycle:NEDC.has(m.id)?"NEDC":"WLTP",dr:m.dr||null,tr:m.tr||null,
    thin:allYears(m).every(function(y){return thinYear(m,y)}),
    market:mk?{obs:mk.obs||[],mil:milByYear(m),src:mk.src||"",ads:mk.ads||0,nk:mk.nk||null,nads:mk.nads||null}:null,
    photo:ph?{artist:ph[0],license:ph[1],file:ph[2],flip:!!ph[3]}:null,img3d:CAR_IMG.has(m.id),rows:rows,faults:faults,

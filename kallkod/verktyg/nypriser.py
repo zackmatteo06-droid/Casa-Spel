@@ -3,6 +3,7 @@
     python3 verktyg/nypriser.py BMW X6                 # alla rader där märket är BMW och modellnamnet innehåller "X6"
     python3 verktyg/nypriser.py Volvo "V60 " --ar 2019-2026
     python3 verktyg/nypriser.py Kia Niro --min         # bara billigaste per år och drivmedel
+    python3 verktyg/nypriser.py BMW X6 --tabell        # en rad per version, med priset för varje år
     python3 verktyg/nypriser.py --uppdatera            # hämta listan på nytt från Skatteverket (kräver curl)
 
 Listan ligger i data/kallor/skv-nybilspriser.tsv.gz (personbilar). Källa: Skatteverket, "Nybilspriser",
@@ -65,6 +66,7 @@ if __name__ == "__main__":
     ap.add_argument("ord", nargs="*")
     ap.add_argument("--ar", help="t.ex. 2019-2026")
     ap.add_argument("--min", action="store_true", help="billigaste per år och drivmedel")
+    ap.add_argument("--tabell", action="store_true", help="en rad per version med priset för varje år")
     ap.add_argument("--uppdatera", action="store_true")
     a = ap.parse_args()
     if a.uppdatera:
@@ -81,6 +83,15 @@ if __name__ == "__main__":
         for r in res:
             best.setdefault((r[0], r[4]), r)
         res = sorted(best.values(), key=lambda r: (r[0], r[3]))
+    if a.tabell:
+        # en rad per versionsnamn och drivmedel, med listpriset (tusen kronor) för varje år
+        per = {}
+        for r in res:
+            per.setdefault((r[2], r[4]), {})[r[0]] = r[3]
+        for (namn, br), ar_pris in sorted(per.items(), key=lambda kv: (min(kv[1].values()), kv[0])):
+            print(f"{namn[:52]:<52} {br[:10]:<10} " + " ".join(f"{str(y)[2:]}:{p / 1000:g}" for y, p in sorted(ar_pris.items())))
+        print(f"{len(per)} versioner (år:pris i tusen kronor)")
+        sys.exit()
     for r in res:
         print(f"{r[0]}  {r[3]:>9,}".replace(",", " ") + f"  {r[4]:<10} {r[2]}")
     print(f"{len(res)} rader")

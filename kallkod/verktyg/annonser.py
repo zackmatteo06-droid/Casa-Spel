@@ -8,7 +8,7 @@ Bara sidor som AutoUncles robots.txt tillåter hämtas (modellsidor och årsmode
 Blocket hämtas aldrig direkt: blocket.se tillåter inte automatisk hämtning.
 Svaren sparas i .cache/annonser/ och återanvänds i 14 dagar.
 """
-import argparse, json, pathlib, re, statistics, subprocess, sys, time, urllib.parse
+import argparse, fcntl, json, pathlib, re, statistics, subprocess, sys, time, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache" / "annonser"
@@ -16,7 +16,6 @@ BASE = "https://www.autouncle.se/se/begagnade-bilar/"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 PAUS = 1.2
 MAX_AGE = 14 * 86400
-_last = [0.0]
 
 
 def _flight(html):
@@ -30,12 +29,22 @@ def _get(path):
     f = CACHE / (re.sub(r"[^A-Za-z0-9._-]+", "_", path) + ".txt")
     if f.exists() and time.time() - f.stat().st_mtime < MAX_AGE:
         return f.read_text(encoding="utf-8")
-    wait = PAUS - (time.time() - _last[0])
-    if wait > 0:
-        time.sleep(wait)
     url = BASE + urllib.parse.quote(path, safe="/?=&%")
-    r = subprocess.run(["curl", "-sL", "-m", "40", "-A", UA, "-w", "\n%{http_code}", url], capture_output=True, text=True)
-    _last[0] = time.time()
+    # en hämtning i taget med paus emellan, även när flera processer kör verktyget samtidigt (låsfil i cachen)
+    with open(CACHE / ".las", "a+") as las:
+        fcntl.flock(las, fcntl.LOCK_EX)
+        las.seek(0)
+        try:
+            senast = float(las.read().strip() or 0)
+        except ValueError:
+            senast = 0
+        wait = PAUS - (time.time() - senast)
+        if wait > 0:
+            time.sleep(wait)
+        r = subprocess.run(["curl", "-sL", "-m", "40", "-A", UA, "-w", "\n%{http_code}", url], capture_output=True, text=True)
+        las.seek(0)
+        las.truncate()
+        las.write(str(time.time()))
     body, _, code = r.stdout.rpartition("\n")
     if code != "200":
         raise RuntimeError(f"{url}: HTTP {code}")
@@ -108,9 +117,11 @@ def modell(path, ar=None, sidor=1):
         for s in res["ar"]:
             if not (ar[0] <= s["year"] <= ar[1]):
                 continue
-            for p in range(1, sidor + 1):
-                if p > 1 and s["n"] <= 25 * (p - 1):
-                    break
+            # sidorna ligger sorterade efter hur bra köp AutoUncle tycker att annonsen är, så de första sidorna har lägre priser
+            # än resten: finns fler sidor än vi hämtar tas de jämnt utspridda (första, mellersta, sista)
+            antal = max(1, -(-s["n"] // 25))
+            valda = list(range(1, antal + 1)) if antal <= sidor else sorted({1 + round(i * (antal - 1) / (sidor - 1)) for i in range(sidor)} if sidor > 1 else {(antal + 1) // 2})
+            for p in valda:
                 try:
                     t2 = _get(f"{path}/y-{s['year']}" + (f"?page={p}" if p > 1 else ""))
                 except RuntimeError as e:
