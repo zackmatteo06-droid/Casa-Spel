@@ -317,7 +317,7 @@ L_MODEL = {
         "hCost": "Månadskostnad per årsmodell", "cYear": "Årsmodell", "cVer": "Version i beräkningen", "cPrice": "Pris", "cMonth": "Per månad", "cGrade": "Betyg",
         "hSplit": lambda y: f"Så fördelas kostnaden för en {y}:a", "dep": "Värdeminskning", "fuelc": "Drivmedel", "svc": "Service och reparationer", "ins": "Försäkring", "tax": "Fordonsskatt",
         "hUsed": "Begagnatpriser i annonser", "uYear": "Årsmodell", "uPrice": "Medianpris", "uAds": "Annonser", "uMil": "Typiskt miltal",
-        "thinNote": "Årsmodeller med varningstriangel har färre än fem annonser att räkna på, så priset är osäkert.", "uNote": lambda src: f"Medianpriset i svenska annonser per årsmodell i oktober 2026 (källa: {src}). Annonspriser är utgångspriser, och slutpriset kan bli lägre.",
+        "thinNote": "Årsmodeller med varningstriangel har färre än fem annonser att räkna på, så priset är osäkert.", "uNote": lambda src, dec=False: f"Medianpriset i svenska annonser per årsmodell i {'december' if dec else 'oktober'} 2026 (källa: {src}). Annonspriser är utgångspriser, och slutpriset kan bli lägre.",
         "mil": lambda v: f"{nf(v, 'sv')} mil", "hEng": "Motorer och versioner", "eName": "Motor", "eFuel": "Drivmedel", "eHp": "Effekt", "eAcc": "0–100 km/h",
         "eCons": lambda c: f"Förbrukning ({c})", "eRange": "Räckvidd", "eYears": "Årsmodeller", "ePrice": "Pristillägg", "hp": lambda v: f"{v} hk ({round(v * 0.7355)} kW)",
         "eTr": "Växellåda", "eDr": "Drivning", "tr": {"A": "Automat", "M": "Manuell"}, "dr": {"F": "Framhjulsdrift", "R": "Bakhjulsdrift", "4": "Fyrhjulsdrift"}, "s": lambda v: f"{str(v).replace('.', ',')} s",
@@ -337,7 +337,7 @@ L_MODEL = {
         "hCost": "Monthly cost by model year", "cYear": "Model year", "cVer": "Version in the calculation", "cPrice": "Price", "cMonth": "Per month", "cGrade": "Grade",
         "hSplit": lambda y: f"How the cost splits for a {y} car", "dep": "Depreciation", "fuelc": "Fuel", "svc": "Servicing and repairs", "ins": "Insurance", "tax": "Road tax",
         "hUsed": "Used prices in ads", "uYear": "Model year", "uPrice": "Median price", "uAds": "Ads", "uMil": "Typical mileage",
-        "thinNote": "Model years with a warning triangle have fewer than five ads to go on, so the price is uncertain.", "uNote": lambda src: f"The median price in Swedish ads by model year in October 2026 (source: {src}). Ad prices are asking prices, and the final price may be lower.",
+        "thinNote": "Model years with a warning triangle have fewer than five ads to go on, so the price is uncertain.", "uNote": lambda src, dec=False: f"The median price in Swedish ads by model year in {'December' if dec else 'October'} 2026 (source: {src}). Ad prices are asking prices, and the final price may be lower.",
         "mil": lambda v: f"{nf(v * 10, 'en')} km", "hEng": "Engines and versions", "eName": "Engine", "eFuel": "Fuel", "eHp": "Power", "eAcc": "0–100 km/h",
         "eCons": lambda c: f"Consumption ({c})", "eRange": "Range", "eYears": "Model years", "ePrice": "Extra cost", "hp": lambda v: f"{v} hp ({round(v * 0.7355)} kW)",
         "eTr": "Gearbox", "eDr": "Drive", "tr": {"A": "Automatic", "M": "Manual"}, "dr": {"F": "Front-wheel drive", "R": "Rear-wheel drive", "4": "All-wheel drive"}, "s": lambda v: f"{v} s",
@@ -398,10 +398,12 @@ def model_page(data, m, lang, similar):
         trs = "".join(f'<tr><td>{o[0]}</td><td class="num">{kr(o[1], lang)}</td><td class="num">{o[2] or "–"}</td><td class="num">{L["mil"](v) if v else "–"}</td></tr>' for o, v in zip(obs, mils))
         body.append(f'<h2>{L["hUsed"]}</h2><div class="tblwrap" tabindex="0" role="region" aria-label="{L["hUsed"]}"><table class="tbl"><thead><tr><th>{L["uYear"]}</th><th class="num">{L["uPrice"]}</th>'
                     f'<th class="num">{L["uAds"]}</th><th class="num">{L["uMil"]}</th></tr></thead><tbody>{trs}</tbody></table></div>'
-                    f'<p class="small muted">{esc(L["uNote"](src_txt(mk["src"], lang)))}</p>')
+                    f'<p class="small muted">{esc(L["uNote"](src_txt(mk["src"], lang), mk.get("dat") == "2026-12"))}</p>')
     eng = m["groups"][0]["o"]
     # växellåda och drivning: på motorn eller modellen; elbilar och laddhybrider har alltid automat. Kolumnerna visas bara när uppgiften finns
-    tr_of = lambda o: o.get("tr") or m.get("tr") or ("A" if o.get("f") in ("E", "P") else "")
+    # samma regel som trGuess i kalkylatorn: el, laddhybrid och hybrid har automat, annars läses växellådan ur motorns namn
+    tr_of = lambda o: (o.get("tr") or m.get("tr") or ("A" if o.get("f") in ("E", "P", "H") else "M" if re.search("manuell", o["n"], re.I)
+                       else "A" if re.search(r"automat|\bDSG\b|\bDCT\b|S tronic|tiptronic|Steptronic|\bCVT\b|\bEAT\d?\b|\bPDK\b|Geartronic|Powershift", o["n"], re.I) else ""))
     dr_of = lambda o: "4" if o.get("awd") else (o.get("dr") or m.get("dr") or "")
     has_tr, has_dr = any(tr_of(o) for o in eng), any(dr_of(o) for o in eng)
     trs = "".join(f'<tr><td>{esc(o["n"])}</td><td>{t["fuel"].get(o.get("f"), "–")}</td><td class="num">{L["hp"](o["hp"]) if o.get("hp") else "–"}</td>'

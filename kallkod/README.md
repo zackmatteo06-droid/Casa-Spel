@@ -56,9 +56,9 @@ The button at the bottom right opens a chat where visitors can ask about cars an
 
 ## Change the app
 
-All changes to the calculator go in `app/bilkalkyl.html`; the static pages are made by `sajt/sidor.py`. Rebuild afterwards with `python3 bygg.py`.
+The calculator is put together from two places: `kalkylator/bilkalkyl.html` (page, texts, formulas, taxes and fuel prices) and `data/` (car models, market data, lease offers, photos). `python3 bygg.py` joins them into `app/bilkalkyl.html`, a generated file that must never be edited by hand, and builds the static pages with `sajt/sidor.py`. `data/LÄSMIG.md` describes the data format and the tools in `verktyg/`; `verktyg/kontrollera.py` validates the whole database and runs as part of the build.
 
-- **Car data** is in the `MODELS` list inside the script: price, depreciation, insurance, service, reliability, engines and trims.
+- **Car data** is in `data/modeller/<brand>.js`, one file per brand: price, depreciation, insurance, service, reliability, engines and trims. Market data from Swedish used-car ads (prices per model year, depreciation, mileage) is in `data/marknad/<brand>.js` and is produced by `verktyg/marknad.py`.
 - **New prices** come from the Swedish Tax Agency's new car price list (open data, June 2026), list prices including VAT. An engine or trim with `to` is no longer sold new after that model year. `prisandringar.md` lists every price that changed in October 2026.
 - **Private lease offers** are in `LEASE` (one offer per model: payment, distance per year, prices for more distance, the version it covers) and `LEASE_TERMS` (term, fees, servicing, source per brand). `leaseCmp` compares leasing with buying the same version new and selling it when the lease ends; the car view, the model pages and the lease-or-buy page all use it.
 - **Default language** is set by `LANG_DEFAULT`. The page also has a language button.
@@ -83,11 +83,11 @@ python3 preview.py persp,side vw-golf # test views while you tweak gen.js
 
 To add a new model:
 
-1. Add the model to `app/bilkalkyl.html` and run `python3 bygg.py`.
+1. Add the model to `data/modeller/<brand>.js` (see `data/LÄSMIG.md`) and run `python3 bygg.py`.
 2. In `bildgenerator`, run `python3 export_models.py`.
 3. Add the model's measurements to `dims.json`.
 4. Render the model, then run `finish.py`.
-5. Add the model's id to `CAR_IMG` in `app/bilkalkyl.html` and run `bygg.py` again.
+5. Add the model's id to `CAR_IMG` in `kalkylator/bilkalkyl.html` and run `bygg.py` again.
 
 ## How the 3D images are made
 

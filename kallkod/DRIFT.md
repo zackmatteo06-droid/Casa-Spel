@@ -6,7 +6,7 @@ Så uppdaterar och publicerar du webbplatsen, kopplar en egen domän, anmäler d
 
 Källkoden ligger i mappen `kallkod/` i repot Casa-Spel, och den färdiga sajten i `bilkollen/`. Ändra alltid i källkoden, aldrig direkt i `bilkollen/`, annars skrivs ändringen över nästa gång sajten byggs.
 
-1. Ändra i `kallkod/app/bilkalkyl.html` (bildata, texter, kalkyl) eller i `kallkod/sajt/` (de statiska sidorna).
+1. Ändra i `kallkod/data/` (bilmodeller, annonsdata, leasing, foton: se `kallkod/data/LÄSMIG.md`), i `kallkod/kalkylator/bilkalkyl.html` (texter, formler, skatter och bränslepriser) eller i `kallkod/sajt/` (de statiska sidorna). Filen `kallkod/app/bilkalkyl.html` sätts ihop av bygget: ändra aldrig i den.
 2. Bygg och lägg den färdiga sajten i `bilkollen/`:
    ```
    cd kallkod
@@ -77,16 +77,18 @@ Bra att veta:
 
 ## Uppdatera bränslepriser och annonsdata
 
-- **Bränslepriser** står i `FUEL_SNAPSHOT` i `app/bilkalkyl.html`.
-- **Begagnatpriser och värdeminskning** står i `MKT` i `app/bilkalkyl.html`, per modell. De bygger på annonser som samlats in i oktober 2026. Inför en ny insamling: be Claude samla in nya annonser och räkna om `MKT`.
-- **Nypriser** bygger på Skatteverkets nybilsprislista (öppna data) och annonser för nya bilar. `prisandringar.md` listar ändringarna.
-- **Privatleasing** står i `LEASE` och `LEASE_TERMS` i `app/bilkalkyl.html`: märkenas egna erbjudanden, avlästa 26–27 oktober 2026. Kampanjerna byts ofta, och Volkswagens, Audis, Cupras, Hyundais och BMW:s gäller till och med 31 oktober 2026. Be Claude läsa av erbjudandena på nytt och uppdatera `LEASE`, bygg sedan och publicera. Sidan `leasing/` och avsnittet Leasa eller köpa på varje modellsida byggs om automatiskt.
+- **Bränslepriser** står i `FUEL_SNAPSHOT` i `kalkylator/bilkalkyl.html`, med källa och datum i kommentaren ovanför. Fordonsskatten står i `taxes` och vägtrafikregisteravgiften i `REG_FEE` i samma fil.
+- **Bilmodeller** står i `data/modeller/<märke>.js`. `data/LÄSMIG.md` beskriver fälten och hur en modell läggs till steg för steg. `python3 verktyg/kontrollera.py` kontrollerar hela databasen och körs av bygget: fel stoppar bygget.
+- **Begagnatpriser och värdeminskning** står i `data/marknad/<märke>.js`, per modell. De bygger på annonser som samlats in i oktober och december 2026. `python3 verktyg/marknad.py <modell-id>` hämtar nya annonser för en modell och räknar om den.
+- **Nypriser** bygger på Skatteverkets nybilsprislista (öppna data, `data/kallor/`). `python3 verktyg/nypriser.py --uppdatera` hämtar en ny lista, och `python3 verktyg/nypriser.py <märke> <modell> --tabell` visar priserna. Modeller som lagts till från december 2026 har en hänvisning till raden i listan (`skv`), som kontrolleras av bygget. `prisandringar.md` listar äldre ändringar.
+- **Årsskifte:** årsmodellen som säljs ny (`NOW`) och året annonsdatan samlades in (`AD_YEAR`) står överst i kalkylatorns skript. Se Årsskifte i `data/LÄSMIG.md` innan du ändrar dem.
+- **Privatleasing** står i `LEASE` och `LEASE_TERMS` i `data/leasing.js`: märkenas egna erbjudanden, avlästa 26–27 oktober 2026. Kampanjerna byts ofta, och Volkswagens, Audis, Cupras, Hyundais och BMW:s gäller till och med 31 oktober 2026. Be Claude läsa av erbjudandena på nytt och uppdatera `LEASE`, bygg sedan och publicera. Sidan `leasing/` och avsnittet Leasa eller köpa på varje modellsida byggs om automatiskt.
 
 Bygg och publicera efter varje uppdatering.
 
 ## Bilfoton
 
-Fotona i `bilkollen/img/foto/` kommer från Wikimedia Commons. Fotograf, licens och filnamn står i `PHOTO` i `kallkod/app/bilkalkyl.html`. Byta eller lägga till ett foto:
+Fotona i `bilkollen/img/foto/` kommer från Wikimedia Commons. Fotograf, licens och filnamn står i `PHOTO` i `kallkod/data/foton.js`. Byta eller lägga till ett foto:
 
 1. Välj ett foto snett framifrån med fronten åt höger (spegelvänd inte).
 2. Ladda ner originalet och frilägg bilen med macOS inbyggda motivfrilägging: `swift kallkod/verktyg/frilagg.swift original.jpg frilagd.png`. Bakgrund och markskugga försvinner.

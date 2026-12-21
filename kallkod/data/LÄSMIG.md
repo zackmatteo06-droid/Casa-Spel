@@ -32,27 +32,30 @@ python3 verktyg/ogonblicksbild.py fore.json # sparar alla kalkylens siffror; --j
 En generation av en bil är en modell. Kommer en ny generation blir det en ny modell, och den gamla får `to`.
 
 ```js
- {id:"bmw-x6",b:"BMW",n:"X6",t:"SUV",from:2020,p:969400,col:"#2e3a46",dep:.15,ins:14500,svc:6800,trunk:580,ncap:null,rel:4,war:3,
-  design:4,comf:4,luxAdj:1,shape:"suv E lux noclad",dr:"R",au:"BMW/X6",
-  pro:"…",con:"…",
-  pe:"…",ce:"…",
-  g:[{k:"Motor",o:[{n:"xDrive30d 298",f:"D",c:7.3,hp:298,acc:6.1,awd:1,tr:"A",skv:"2026 X6 xDrive30d M Sport"},
-                   {n:"M60i xDrive 530",p:192700,f:"B",c:11.6,hp:530,acc:4.3,awd:1,tr:"A",skv:"2026 X6 M60i xDrive"}]}]},
+ {id:"bmw-x7",b:"BMW",n:"X7",t:"SUV",from:2019,p:1106100,col:"#33404d",dep:.15,ins:15600,svc:7200,trunk:750,ncap:null,rel:4,war:3,
+  design:3.5,comf:5,luxAdj:1.5,shape:"suv E lux noclad",tr:"A",au:"BMW/X7",
+  pro:"Sju riktiga sittplatser och mycket hög komfort.",con:"Mycket dyr att köpa, försäkra och köra.",
+  pe:"Seven proper seats and very high comfort.",ce:"Very expensive to buy, insure and run.",
+  g:[{k:"Motor",o:[{n:"xDrive40i 381",f:"B",c:9.8,hp:381,acc:5.8,awd:1,y:2023,skv:"2026 X7 xDrive40i"},
+                   {n:"xDrive40d 352",p:40000,f:"D",c:8.1,hp:352,acc:5.9,awd:1,y:2023,skv:"2026 X7 xDrive40d"},
+                   {n:"xDrive30d 265",p:-13000,f:"D",c:8.3,hp:265,acc:7.0,awd:1,to:2020,skv:"2020 X7 xDrive30d | 2020 X7 xDrive40i"}]}]},
 ```
+
+(Hela exemplet med alla motorer står i `modeller/bmw.js`.)
 
 Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas upp hur som helst.
 
 | Fält | Betydelse |
 |---|---|
-| `id` | Unikt, små bokstäver, siffror och bindestreck. Ändra aldrig ett id som är publicerat (det är sidans adress och fotots filnamn). Äldre generationer får generationens namn eller nummer sist: `bmw-3-f30`, `vw-golf-7`, `volvo-xc60-1` |
-| `b`, `n` | Märke och modellnamn som de visas. Två modeller får inte ha samma märke och namn: skriv generationen i namnet på den äldre, t.ex. `"3-serie Touring (F31)"`. `ne` är namnet på engelska när det skiljer sig |
+| `id` | Unikt, små bokstäver, siffror och bindestreck. Ändra aldrig ett id som är publicerat (det är sidans adress och fotots filnamn). Äldre generationer får generationens nummer sist: `vw-golf-7`, `volvo-xc60-1`, `skoda-octavia-3`. Är id:t utan nummer redan upptaget av en äldre generation får den nya generationen numret: `peugeot-5008-3` |
+| `b`, `n` | Märke och modellnamn som de visas. Två modeller får inte ha samma märke och namn: den äldre generationen får romersk siffra i namnet, som i `"V60 I"`, `"Octavia Kombi III"`, `"Golf VII"`. `ne` är namnet på engelska när det skiljer sig (`"3-serie Touring"` → `"3 Series Touring"`, `"Kombi"` → `"Estate"`) |
 | `t` | Kaross: `SUV`, `Kombi`, `Sedan`, `Halvkombi` eller `Sportbil` |
-| `from`, `to` | Första och sista årsmodell. En modell som säljs ny i dag har inget `to` |
+| `from`, `to` | Första och sista årsmodell (`from` tidigast 2008, där Skatteverkets lista börjar). En modell som säljs ny i dag har inget `to`. Två generationer av samma modell får inte dela årsmodell: den nya börjar året efter att den gamla slutar |
 | `p` | Nypris i kronor med moms för grundmotorn (den motor som saknar eget `p`), från Skatteverkets lista: senaste årsmodellens listpris. För en modell som slutat säljas: listpriset sista året den såldes |
 | `col` | Färg på den ritade bilen (hex) |
 | `dep` | Uppskattad årlig värdeminskning för bilklassen (0,08–0,22). Används bara när annonsdata saknas. Liknande modeller har: småbilar och Toyota 0,11–0,13, vanliga bensin- och dieselbilar 0,13–0,15, premium 0,15–0,17, elbilar 0,17–0,22 |
-| `ins` | Helförsäkring för en ny bil, kr per år. Uppskattning: utgå från en liknande modell i samma märke och prisklass |
-| `svc` | Service, kr per år för en ny bil. Uppskattning: utgå från en liknande modell i samma märke |
+| `ins` | Helförsäkring för en ny bil, kr per år. Uppskattning: utgå från en liknande modell i samma märke och prisklass (omkring 1,7–2,0 procent av `p` för vanliga bilar, lägre andel för dyra). Kalkylatorn räknar själv ned premien för begagnade bilar |
+| `svc` | Service, kr per år för en ny bil. Uppskattning: samma nivå som modellens andra generationer eller en liknande modell i samma märke. Kalkylatorn räknar själv upp den med bilens ålder |
 | `trunk` | Bagage i liter med sätena uppe (tillverkarens uppgift). En motor kan ha eget `trunk` (laddhybrider har ofta mindre) |
 | `ncap` | Euro NCAP-stjärnor, `null` om bilen inte är testad eller du inte vet |
 | `rel` | Driftsäkerhet 1–5. Uppskattning: utgå från märkets övriga modeller |
@@ -62,7 +65,7 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 | `shape` | Den ritade bilens form: kaross (`suv`, `cross`, `wagon`, `sedan`, `fastback`, `hatch`, `city`, `coupe`, `roadster`, `van`), storlek (`A`–`E`) och valfria ord (`lux`, `sp`, `noclad`, `tt`). Kopiera från en liknande modell |
 | `nedc:1` | Sätts på modeller vars förbrukning (`c`) är mätt enligt NEDC, alltså generationer som slutade säljas före 2019. Då räknas den verkliga förbrukningen upp mer, och skatten räknas på NEDC-värdet |
 | `dr` | Drivning för motorer utan `awd`: `"F"` framhjulsdrift, `"R"` bakhjulsdrift. Kan också stå på en motor |
-| `tr` | Växellåda: `"A"` automat, `"M"` manuell. Står på motorn (eller på modellen om alla motorer har samma). Elbilar och laddhybrider räknas alltid som automat. Utelämna om du inte vet |
+| `tr` | Växellåda: `"A"` automat, `"M"` manuell. Står på motorn (eller på modellen om alla motorer har samma). Finns motorn med båda: ange den som är vanligast i annonserna (`verktyg/marknad.py` skriver ut fördelningen) och ta priset för den växellådan. Elbilar och laddhybrider räknas alltid som automat. Utelämna om du inte vet |
 | `bq`, `bw` | Batterikvalitet och batterigaranti `[år, mil]` för elbilar (valfritt) |
 | `pro`, `con`, `pe`, `ce` | En mening för och en emot, på svenska och engelska |
 | `au` | Annonssidorna hos AutoUncle som `verktyg/marknad.py` läser, t.ex. `"BMW/X6"` eller `"BMW/318,BMW/320,BMW/330e"`. Följs inte med till appen |
@@ -95,6 +98,8 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 4. **`ins`, `svc`, `rel`, `design`, `comf`, `dep`** är uppskattningar och ska ligga nära jämförbara modeller som redan finns (samma märke, storlek och prisklass). De visas som uppskattningar på sajten.
 5. **Annonsdata** räknas alltid fram med `verktyg/marknad.py`, aldrig för hand.
 6. Kör `python3 verktyg/kontrollera.py` efter varje ändring. Noll fel krävs.
+7. Kör inte `verktyg/marknad.py` på en modell som redan har annonsdata om du inte har ändrat modellens årsmodeller eller motorer: den äldre datan innehåller även golvpriser (`lo`) som verktyget inte räknar fram.
+8. Gruppen `Utrustning` är valfri. Ta bara med den när nivåernas pristillägg går att läsa ut ur Skatteverkets lista.
 
 ## Lägga till en modell, steg för steg
 
@@ -108,12 +113,13 @@ Foto: se Bilfoton i `DRIFT.md`. Utan foto visas den ritade bilen.
 
 ## Annonsdata (`marknad/`)
 
-En rad per modell: `"id":{k, dep, mf, src, ads, obs, rare, vr, lo, nk, nads},`
+En rad per modell: `"id":{k, dep, mf, src, dat, ads, obs, rare, vr, lo, nk, nads},`
 
 - `obs`: `[årsmodell, medianpris, antal annonser, medianmiltal, prisandel av nypriset för samma version, 1 om Blocket-annonser]`
 - `k`, `dep`: värdekurvan som bäst följer prisandelarna (kalkylatorns `val`). `mf`: modellens miltal jämfört med det typiska för åldern.
 - `vr`: varje motors egen prisandel per årsmodell `[andel, antal]`. `rare`: motorer som nästan saknas i annonserna. `lo`: golvpris. `nk`: vad nya bilar annonseras för jämfört med listpriset.
 - `src`: `bl` Blocket-annonser (via AutoUncle), `aum` andra svenska annonser på AutoUncle, äldre data även `bk`, `au`, `dk`, `fi`.
+- `dat`: månaden annonserna hämtades (`"2026-12"`), sätts av `verktyg/marknad.py`. Poster utan `dat` är från insamlingen augusti–oktober 2026.
 
 Annonserna hämtas från AutoUncle, som samlar svenska bilannonser och anger källan. Bara sidor som AutoUncles robots.txt tillåter hämtas, en i taget med paus. Blocket hämtas aldrig direkt (blocket.se tillåter inte automatisk hämtning).
 

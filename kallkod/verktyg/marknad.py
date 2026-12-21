@@ -22,7 +22,7 @@ Så räknas det:
  - mf = modellens miltal jämfört med det typiska för åldern (årsmodeller som är minst två år, dras mot 1 när
    annonserna är få).
 """
-import argparse, json, math, pathlib, re, statistics, sys
+import argparse, datetime, json, math, pathlib, re, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import _data  # noqa: E402
@@ -209,7 +209,8 @@ def rakna(m, d, par):
         kvot = sum(v * n for v, n in milkv) / tot
         mf = min(1.6, max(.5, 1 + (kvot - 1) * tot / (tot + 30)))
     post = {"k": round(k, 3), "dep": round(dep, 4), "mf": round(mf, 2),
-            "src": "bl" if alla_ar and bl_ar == alla_ar else "bl+aum" if bl_ar else "aum", "ads": sum(o[2] for o in obs), "obs": obs}
+            "src": "bl" if alla_ar and bl_ar == alla_ar else "bl+aum" if bl_ar else "aum", "dat": datetime.date.today().strftime("%Y-%m"),
+            "ads": sum(o[2] for o in obs), "obs": obs}
     if len(nya) >= 4:
         post["nk"], post["nads"] = round(statistics.median(nya), 3), len(nya)
     if rare:

@@ -1,5 +1,5 @@
 """Read the model list straight out of the app (../app/index.html) and save models.json for the generator.
-Run it again after adding or changing models in app/bilkalkyl.html (and building index.html with ../bygg.py)."""
+Run it again after adding or changing models in data/modeller/ (and building with ../bygg.py)."""
 import json, pathlib
 from playwright.sync_api import sync_playwright
 

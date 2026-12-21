@@ -1,6 +1,6 @@
 """Bildata för de statiska sidorna, räknad med appens egen kalkyl.
 
-Appens skript i app/bilkalkyl.html körs i macOS inbyggda JavaScript (osascript -l JavaScript) med en tom
+Appens skript i app/bilkalkyl.html (sammansatt av sammanfoga.py från kalkylator/ och data/) körs i macOS inbyggda JavaScript (osascript -l JavaScript) med en tom
 ersättning för webbläsarens dokument. Sedan räknas varje modell med samma funktioner som i appen (build, costs,
 gradeOf), så att siffrorna på modellsidorna blir exakt desamma som i kalkylatorn.
 
@@ -57,7 +57,7 @@ function __export(){
    pro:{sv:m.pro,en:m.pe},con:{sv:m.con,en:m.ce},groups:m.g.map(function(g){return {k:g.k,o:g.o}}),
    design:DESIGN[m.id]||null,comfort:COMF[m.id]||null,cycle:NEDC.has(m.id)?"NEDC":"WLTP",dr:m.dr||null,tr:m.tr||null,
    thin:allYears(m).every(function(y){return thinYear(m,y)}),
-   market:mk?{obs:mk.obs||[],mil:milByYear(m),src:mk.src||"",ads:mk.ads||0,nk:mk.nk||null,nads:mk.nads||null}:null,
+   market:mk?{obs:mk.obs||[],mil:milByYear(m),src:mk.src||"",dat:mk.dat||null,ads:mk.ads||0,nk:mk.nk||null,nads:mk.nads||null}:null,
    photo:ph?{artist:ph[0],license:ph[1],file:ph[2],flip:!!ph[3]}:null,img3d:CAR_IMG.has(m.id),rows:rows,faults:faults,
    lease:__lease(m,I)});
  });

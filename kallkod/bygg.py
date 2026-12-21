@@ -1,4 +1,4 @@
-"""Bygger hela webbplatsen i app/ från källfilen app/bilkalkyl.html:
+"""Bygger hela webbplatsen i app/ från kalkylator/bilkalkyl.html och data/ (som sammanfoga.py sätter ihop till app/bilkalkyl.html):
 
     app/index.html, app/en/index.html   kalkylatorn på svenska och engelska
     app/bil/<modell>/, app/en/cars/...  en sida per bilmodell (månadskostnad, begagnatpriser, motorer, vanliga fel)
