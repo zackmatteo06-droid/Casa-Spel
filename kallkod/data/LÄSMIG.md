@@ -63,7 +63,7 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 | `design`, `comf` | Design och komfort 1–5 (halva steg går bra). Uppskattning |
 | `luxAdj`, `spAdj` | Justering av lyx- och sportnivån mot märkets nivå (valfritt) |
 | `shape` | Den ritade bilens form: kaross (`suv`, `cross`, `wagon`, `sedan`, `fastback`, `hatch`, `city`, `coupe`, `roadster`, `van`), storlek (`A`–`E`) och valfria ord (`lux`, `sp`, `noclad`, `tt`). Kopiera från en liknande modell |
-| `nedc:1` | Sätts på modeller vars förbrukning (`c`) är mätt enligt NEDC, alltså generationer som slutade säljas före 2019. Då räknas den verkliga förbrukningen upp mer, och skatten räknas på NEDC-värdet |
+| `nedc:1` | Sätts på modeller vars förbrukning (`c`) är mätt enligt NEDC: generationer som slutade säljas senast 2019, och generationer som såldes några år till men där de flesta motorerna bara har NEDC-värden (då ska alla motorer i modellen ha NEDC-värden). Den verkliga förbrukningen räknas då upp mer. Skatten räknas på NEDC-värdet till och med årsmodell 2019 och på NEDC-värdet × 1,21 från 2020, eftersom de bilarna beskattas på WLTP-värdet |
 | `dr` | Drivning för motorer utan `awd`: `"F"` framhjulsdrift, `"R"` bakhjulsdrift. Kan också stå på en motor |
 | `tr` | Växellåda: `"A"` automat, `"M"` manuell. Står på motorn (eller på modellen om alla motorer har samma). Finns motorn med båda: ange den som är vanligast i annonserna (`verktyg/marknad.py` skriver ut fördelningen) och ta priset för den växellådan. Elbilar och laddhybrider räknas alltid som automat. Utelämna om du inte vet |
 | `bq`, `bw` | Batterikvalitet och batterigaranti `[år, mil]` för elbilar (valfritt) |
@@ -78,7 +78,7 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 | `n` | Namn som det visas, med hästkrafter sist om det inte framgår: `"320d xDrive 190"`. Laddhybrider har ordet `laddhybrid` i namnet |
 | `p` | Pristillägg mot grundmotorn (kan vara negativt). Grundmotorn har inget `p`. Modellens `p` + motorns `p` ska vara motorns listpris |
 | `f` | `B` bensin, `D` diesel, `H` hybrid som inte laddas, `P` laddhybrid, `E` el |
-| `c` | Förbrukning blandad körning, l/100 km (WLTP, eller NEDC om modellen har `nedc:1`). För laddhybrider det officiella viktade värdet |
+| `c` | Förbrukning blandad körning, l/100 km (WLTP, eller NEDC om modellen har `nedc:1`). För laddhybrider det officiella viktade värdet. Obs: EU ändrade viktningen 2025–2026, så samma laddhybrid har ett högre officiellt värde som årsmodell 2026 än tidigare (t.ex. VW Tayron eHybrid 0,4 → cirka 1,7). Kalkylatorns påslag (2,5 gånger) gäller värden enligt den äldre viktningen |
 | `e` | Elförbrukning kWh/100 km (elbilar och laddhybrider) |
 | `r` | Räckvidd i km (elbilar, WLTP) |
 | `hp`, `acc` | Hästkrafter (systemeffekt) och 0–100 km/h i sekunder |
@@ -92,7 +92,8 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
    - Modellens `p` är grundmotorns listpris senaste årsmodellen (2026 för en modell som säljs i dag, sista säljåret för en modell med `to`). Välj den billigaste vanliga versionen som grundmotor, inte en specialutgåva.
    - Övriga motorer som säljs samma år: `p` = motorns listpris minus grundmotorns, med hänvisning till motorns egen rad samma år.
    - En motor som slutade säljas tidigare än grundmotorn: `p` = skillnaden mot grundmotorn det sista år båda såldes, med två rader i `skv`. Då står motorn i rätt förhållande till grundmotorn, och begagnatpriserna räknas mot dagens prisnivå.
-   - Samma motor finns ofta i flera utföranden i listan (utrustningsnivåer, "miljöbil", "Tillval …"). Ta grundutförandet: raden med lägst pris för motorn det året.
+   - Samma motor finns ofta i flera utföranden i listan (utrustningsnivåer, "miljöbil", "Tillval …"). Ta grundutförandet: den vanliga raden med lägst pris för motorn det året. Kampanj- och specialutgåvor ("Edition", "Business", "Launch") räknas inte som grundutförande, även när de är billigare.
+   - Laddhybrider och hybrider annonseras ofta med bensinmotorns effekt i stället för systemeffekten. Sådana annonser kan hamna på en bensinmotor med samma hästkrafter: lämna då annonssidan utanför `au` eller filtrera bort dem.
 2. **Motorer** väljs efter vad som faktiskt finns i annonserna (`verktyg/annonser.py modell … --ar …` visar vanliga motorer med hästkrafter och växellåda). Ta med de motorer som har många annonser, och gärna grundmotorn och toppversionen. Tre till fem motorer räcker för de flesta modeller.
 3. **Förbrukning, effekt, acceleration, räckvidd och bagage** är tillverkarens officiella uppgifter. Ta bara med värden du är säker på. Är du osäker på en motors förbrukning: ta inte med motorn.
 4. **`ins`, `svc`, `rel`, `design`, `comf`, `dep`** är uppskattningar och ska ligga nära jämförbara modeller som redan finns (samma märke, storlek och prisklass). De visas som uppskattningar på sajten.
@@ -111,12 +112,14 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 
 Foto: se Bilfoton i `DRIFT.md`. Utan foto visas den ritade bilen.
 
+Nytt märke: lägg också till märket i `BRAND_REP` (reparationskostnad) och `BRAND_P` (märkets typiska nypris) i `kalkylator/bilkalkyl.html`. `BRAND_P` är en fast tabell som inte räknas om när modeller läggs till, så att en ny modell inte ändrar de andra modellernas kostnader.
+
 ## Annonsdata (`marknad/`)
 
 En rad per modell: `"id":{k, dep, mf, src, dat, ads, obs, rare, vr, lo, nk, nads},`
 
 - `obs`: `[årsmodell, medianpris, antal annonser, medianmiltal, prisandel av nypriset för samma version, 1 om Blocket-annonser]`
-- `k`, `dep`: värdekurvan som bäst följer prisandelarna (kalkylatorns `val`). `mf`: modellens miltal jämfört med det typiska för åldern.
+- `k`, `dep`: värdekurvan som bäst följer prisandelarna (kalkylatorns `val`). Takten `dep` räknas ur hur varje drivmedel för sig faller med åldern när annonserna räcker till (annars ur årsmodellernas gemensamma prisandelar), nivån `k` ur årsmodellernas gemensamma prisandelar. `mf`: modellens miltal jämfört med det typiska för åldern.
 - `vr`: varje motors egen prisandel per årsmodell `[andel, antal]`. `rare`: motorer som nästan saknas i annonserna. `lo`: golvpris. `nk`: vad nya bilar annonseras för jämfört med listpriset.
 - `src`: `bl` Blocket-annonser (via AutoUncle), `aum` andra svenska annonser på AutoUncle, äldre data även `bk`, `au`, `dk`, `fi`.
 - `dat`: månaden annonserna hämtades (`"2026-12"`), sätts av `verktyg/marknad.py`. Poster utan `dat` är från insamlingen augusti–oktober 2026.

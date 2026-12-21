@@ -12,8 +12,9 @@ python3 verktyg/annonser.py marke BMW.
 
 Så räknas det:
  - Varje annons paras ihop med en av modellens motorer efter drivmedel, hästkrafter (inom 7 procent, minst 8 hk) och ord
-   i annonsens rubrik (motorns namn, fyrhjulsdrift, växellåda). Annonser som inte passar någon motor, eller passar två
-   motorer med olika pris lika bra, räknas inte.
+   i annonsens rubrik (motorns namn, fyrhjulsdrift, växellåda). En hybridannons prövas först mot hybridmotorerna, även
+   när annonsen anger bensinmotorns effekt i stället för systemeffekten. Annonser som inte passar någon motor, eller
+   passar två motorer med olika pris lika bra, räknas inte.
  - Prisandel = annonspris / nypris för samma version (modellens p + motorns p + utrustningsnivåns p när nivån står i
    rubriken). Per årsmodell används medianen.
    Har årsmodellen minst 5 Blocket-annonser används bara de (som i övrig annonsdata), annars alla svenska annonser.
@@ -29,7 +30,6 @@ import _data  # noqa: E402
 import annonser as A  # noqa: E402
 
 ROOT = _data.ROOT
-DRIVMEDEL = {"Diesel": "D", "Bensin": "BH", "Elbil": "E", "El/Bensin": "PHB", "Hybrid": "HPB", "El/Diesel": "PD", "": "BDHPE"}
 
 
 def val(dep, a):
@@ -48,50 +48,83 @@ def standard(m, d):
 
 
 AWD_ORD = ("awd", "xdrive", "4matic", "quattro", "4x4", "4motion", "4wd", "e-four", "all4", "twin motor", "dual motor", "allrad", "fyrhjul")
-ALLMANNA = {"laddhybrid", "hybrid", "mild", "kwh", "hk", "el", "bensin", "diesel", "automat", "manuell", "aut", "man", "awd", "och", "med"}
+ALLMANNA = {"laddhybrid", "hybrid", "mild", "kwh", "hk", "el", "bensin", "diesel", "automat", "manuell", "aut", "man", "awd", "och", "med",
+            "tronic", "tiptronic", "steptronic", "multitronic", "geartronic", "powershift", "dsg", "dct", "edc", "cvt", "pdk"}
+VAXEL_AUTO = re.compile(r"automat|\bdsg\b|\bdct\b|s tronic|tiptronic|steptronic|multitronic|\bcvt\b|\beat\d?\b|\bedc\b|\bpdk\b|geartronic|powershift")
 
 
 def _ord(namn):
-    """Motorns kännetecknande ord: 'T6 AWD laddhybrid 350' → {'t6', '350'}."""
-    return {w for w in re.findall(r"[a-zåäö0-9.+]+", namn.lower()) if w not in ALLMANNA and len(w) >= 2}
+    """Motorns kännetecknande ord: 'T6 AWD laddhybrid 350' → {'t6', '350'}. Det som står inom parentes (årtal, räckvidd) räknas inte."""
+    namn = re.sub(r"\([^)]*\)", " ", namn.lower())
+    return {w for w in re.findall(r"[a-zåäö0-9.+]+", namn) if w not in ALLMANNA and len(w) >= 2}
 
 
-def para(x, motorer, ar):
-    """Motorn som annonsen x gäller, eller None om ingen passar eller flera passar lika bra."""
-    tillatna = DRIVMEDEL.get(x["drivmedel"])
-    if tillatna is None:
-        return None
-    kand = [o for o in motorer if (o.get("y") or 0) <= ar <= (o.get("to") or 9999) and o["f"] in tillatna]
-    if not kand:
-        return None
-    text = (x["titel"] + " " + x["version"]).lower()
+# drivmedlet i annonsen → motorernas drivmedel i den ordning de prövas
+ORDNING = {"Diesel": "D", "Bensin": "BH", "Etanol (E85)": "B", "Elbil": "E", "El/Bensin": "PHB", "Hybrid": "HPB", "El/Diesel": "PD", "": ""}
+MILD = ("mhev", "mild", "48v", "48 v")
+
+
+def _finns(w, text):
+    """Står ordet w i annonstexten? Som eget ord ("de" ska inte hittas i "mercedes"), eller för längre ord även hopskrivet ("300e" i "300 e")."""
+    return bool(re.search(r"(?<![a-zåäö0-9])" + re.escape(w) + r"(?![a-zåäö0-9])", text)) or (len(w) >= 4 and w in text.replace(" ", ""))
+
+
+def _valj(x, kand, text):
+    """Den av motorerna i kand som bäst passar annonsen (hästkrafter inom 7 procent, sedan ord i rubriken), eller None."""
     if x["hk"]:
         nara = [o for o in kand if abs(o["hp"] - x["hk"]) <= max(8, .07 * o["hp"])]
         if not nara:
-            # ensam motor med det drivmedlet: effekten kan vara angiven på annat sätt (systemeffekt, äldre mätning), inom 20 procent
+            # ensam motor med det drivmedlet: effekten kan vara angiven på annat sätt, inom 12 procent
             o = min(kand, key=lambda o: abs(o["hp"] - x["hk"]))
             ensam = sum(1 for c in kand if c["f"] == o["f"]) == 1 and x["drivmedel"] != ""
-            return o if ensam and abs(o["hp"] - x["hk"]) <= .2 * o["hp"] else None
+            return o if ensam and abs(o["hp"] - x["hk"]) <= .12 * o["hp"] else None
     else:
         if not x["drivmedel"]:
             return None
-        nara = kand
+        nara = list(kand)
     fyr = any(w in text for w in AWD_ORD)
     def poang(o):
         namn = o["n"].lower()
         # ord ur motorns namn som står i rubriken, vägda med ordets längd ("extended range" väger tyngre än "single motor")
-        p = sum(len(w) for w in _ord(o["n"]) if w != str(o.get("hp")) and w in text) / 4
+        p = sum(len(w) for w in _ord(o["n"]) if w != str(o.get("hp")) and _finns(w, text)) / 4
         p += 1 if bool(o.get("awd")) == fyr else 0
-        vx = "A" if "automat" in namn else "M" if "manuell" in namn else o.get("tr")
+        vx = "M" if "manuell" in namn else "A" if VAXEL_AUTO.search(namn) else o.get("tr")
         if vx and x["vaxel"]:
             p += 1 if (vx == "A") == (x["vaxel"] == "Automat") else -1
         return (p, -abs(o["hp"] - x["hk"]) if x["hk"] else 0)
     nara.sort(key=poang, reverse=True)
     if len(nara) > 1 and poang(nara[0]) == poang(nara[1]):
-        p0, p1 = (nara[0].get("p") or 0), (nara[1].get("p") or 0)
-        if abs(p0 - p1) > 15000:
+        if abs((nara[0].get("p") or 0) - (nara[1].get("p") or 0)) > 15000:
             return None  # två motorer passar lika bra och kostar olika: annonsen räknas inte
     return nara[0]
+
+
+def para(x, motorer, ar):
+    """Motorn som annonsen x gäller, eller None om ingen passar eller flera passar lika bra."""
+    ordning = ORDNING.get(x["drivmedel"])
+    if ordning is None:
+        return None
+    finns = [o for o in motorer if (o.get("y") or 0) <= ar <= (o.get("to") or 9999)]
+    text = (x["titel"] + " " + x["version"]).lower()
+    if not ordning:  # drivmedlet står inte i annonsen: alla motorer prövas tillsammans
+        return _valj(x, finns, text) if finns else None
+    hybridannons = x["drivmedel"] in ("Hybrid", "El/Bensin", "El/Diesel") and not any(w in text for w in MILD)
+    for f in ordning:
+        kand = [o for o in finns if o["f"] == f]
+        if not kand:
+            continue
+        o = _valj(x, kand, text)
+        if o:
+            return o
+        if hybridannons and f in "HP" and x["hk"]:
+            # hybrider annonseras ofta med bensinmotorns effekt i stället för systemeffekten (68–107 procent av den):
+            # passar precis en hybridmotor är det den, och annonsen får då inte räknas som en bensinbil med samma hästkrafter
+            inom = [o for o in kand if .68 * o["hp"] <= x["hk"] <= 1.07 * o["hp"]]
+            if len(inom) == 1:
+                return inom[0]
+            if inom:
+                return None
+    return None
 
 
 def utrustning(m, x):
@@ -136,8 +169,14 @@ def hamta(m, d, sidor=2):
     return ut
 
 
-def anpassa(punkter, k0, dep0):
-    """(k, dep) ur [(ålder, prisandel, antal annonser)] för begagnade årsmodeller."""
+def anpassa(punkter, k0, dep0, celler=()):
+    """(k, dep) ur [(ålder, prisandel, antal annonser)] för begagnade årsmodeller.
+
+    celler = [(drivmedel, ålder, prisandel, antal)] med minst 3 annonser. Finns det tillräckligt med annonser bestäms takten (dep)
+    ur hur varje drivmedel för sig faller med åldern. Annars ger ett ändrat motorutbud fel takt: kommer det till exempel en elversion
+    som tappat mycket, eller försvinner dieseln, ser hela modellen ut att falla långsammare eller snabbare med åldern än någon enskild
+    bil gör. Nivån (k) räknas sedan ur årsmodellernas gemensamma prisandelar.
+    """
     pts = [(a, math.log(r), math.sqrt(n)) for a, r, n in punkter if a >= 1 and r > 0]
     n_tot = sum(n for a, r, n in punkter if a >= 1)
     if len({a for a, _, _ in pts}) < 2 or n_tot < 8:
@@ -146,16 +185,30 @@ def anpassa(punkter, k0, dep0):
             w = n_tot / (n_tot + 10)
             return math.exp(w * (lr - math.log(val(dep0, a))) + (1 - w) * math.log(k0)), dep0
         return k0, dep0
-    best, sw = None, sum(w for _, _, w in pts)
+    sw = sum(w for _, _, w in pts)
+    niva = lambda dep: min(math.log(2.0), max(math.log(.5), sum(w * (lr - math.log(val(dep, a))) for a, lr, w in pts) / sw))
+    grupper = {}
+    for namn, a, r, n in celler:
+        if a >= 1 and r > 0:
+            grupper.setdefault(namn, []).append((a, math.log(r), math.sqrt(n), n))
+    grupper = [g for g in grupper.values() if len({a for a, *_ in g}) >= 2]
+    per_drivmedel = sum(len(g) - 1 for g in grupper) >= 3 and sum(n for g in grupper for *_, n in g) >= 25
+    best = None
     for i in range(12, 101):
         dep = i * .0025
-        lk = sum(w * (lr - math.log(val(dep, a))) for a, lr, w in pts) / sw
-        lk = min(math.log(2.0), max(math.log(.5), lk))
-        # få punkter dras mot standardtakten
-        err = sum(w * (lr - lk - math.log(val(dep, a))) ** 2 for a, lr, w in pts) + .05 * math.log(dep / dep0) ** 2
+        if per_drivmedel:
+            err = 0
+            for g in grupper:
+                gw = sum(w for _, _, w, _ in g)
+                lk = sum(w * (lr - math.log(val(dep, a))) for a, lr, w, _ in g) / gw
+                err += sum(w * (lr - lk - math.log(val(dep, a))) ** 2 for a, lr, w, _ in g)
+        else:
+            lk = niva(dep)
+            err = sum(w * (lr - lk - math.log(val(dep, a))) ** 2 for a, lr, w in pts)
+        err += .05 * math.log(dep / dep0) ** 2  # få punkter dras mot standardtakten
         if best is None or err < best[0]:
-            best = (err, math.exp(lk), dep)
-    return best[1], best[2]
+            best = (err, dep)
+    return math.exp(niva(best[1])), best[1]
 
 
 def rakna(m, d, par):
@@ -170,7 +223,7 @@ def rakna(m, d, par):
         r = x["pris"] / (m["p"] + (o.get("p") or 0) + utrustning(m, x))
         if .03 <= r <= 1.5 and x["pris"] >= 5000:
             per.setdefault(x["year"], []).append((x, o, r))
-    obs, vr, rare, punkter, milkv, bl_ar, alla_ar = [], {}, {}, [], [], 0, 0
+    obs, vr, rare, punkter, celler, milkv, bl_ar, alla_ar = [], {}, {}, [], [], [], 0, 0
     for y in sorted(per, reverse=True):
         bl = [t for t in per[y] if t[0]["kalla"] == "Blocket"]
         use, flagga = (bl, 1) if len(bl) >= 5 else (per[y], 0)
@@ -191,6 +244,10 @@ def rakna(m, d, par):
         for _, o, r in use:
             per_motor.setdefault(o["n"], []).append(r)
         e = {k: [round(statistics.median(v), 4), len(v)] for k, v in per_motor.items() if len(v) >= 3}
+        per_drivmedel = {}
+        for _, o, r in use:
+            per_drivmedel.setdefault(o["f"], []).append(r)
+        celler += [(f, a, statistics.median(v), len(v)) for f, v in per_drivmedel.items() if len(v) >= 3]
         if e:
             vr[str(y)] = e
         if n >= 15 and y < now:
@@ -201,7 +258,7 @@ def rakna(m, d, par):
     # vad nya, okörda bilar annonseras för jämfört med listpriset för samma version
     nya = [r for y in per if y >= ad for x, o, r in per[y] if x["mil"] <= 150]
     k0, dep0 = standard(m, d)
-    k, dep = anpassa(punkter, k0, dep0)
+    k, dep = anpassa(punkter, k0, dep0, celler)
     mf = 1.0
     if milkv:
         # annonsernas miltal delat med det typiska för åldern, summerat över årsmodellerna; få annonser dras mot 1
