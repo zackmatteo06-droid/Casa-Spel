@@ -9,7 +9,7 @@
   design:4,comf:3,shape:"wagon C norails",
   pro:"Stort bagage och finns både som laddhybrid och elbil.",con:"Snabb värdeminskning och fyra stjärnor i Euro NCAP.",
   pe:"Big boot, and available as both a plug-in hybrid and an electric car.",ce:"Fast depreciation and four stars in Euro NCAP.",
-  g:[{k:"Motor",o:[{n:"Hybrid 145",f:"H",c:5.0,hp:145,acc:9.6},{n:"1.5 BlueHDi 130",p:10000,f:"D",c:4.7,hp:130,acc:10.6},{n:"Laddhybrid 195",p:80000,f:"P",c:1.0,e:15,hp:195,acc:7.7,trunk:516},{n:"Electric 156",p:110000,f:"E",e:15.6,r:413,hp:156,acc:9.5,trunk:516}]},
+  g:[{k:"Motor",o:[{n:"Hybrid 145",f:"H",c:5.0,hp:145,acc:9.6},{n:"1.5 BlueHDi 130",p:10000,f:"D",c:4.7,hp:130,acc:10.6},{n:"Laddhybrid 195",p:80000,f:"P",c:2.3,e:12.8,elr:81,cs:5.4,g:51,tid:[[2025,1.1,14.6,67,5.9]],hp:195,acc:7.7,trunk:516},{n:"Electric 156",p:110000,f:"E",e:15.6,r:413,hp:156,acc:9.5,trunk:516}]},
      {k:"Utrustning",o:[{n:"Edition",d:"Navigation, backkamera"},{n:"GS",p:50000,d:"Sportpaket, Intelli-Lux LED, 18-tumsfälg"}]}]},
  {id:"opel-mokka",b:"Opel",n:"Mokka",t:"SUV",from:2021,p:339900,col:"#4a8f4e",dep:.14,ins:6000,svc:3400,trunk:350,ncap:4,rel:3,war:3,
   design:4,comf:3,shape:"cross B",dr:"F",tr:"A",au:"Opel/Mokka,Opel/Mokka-e",

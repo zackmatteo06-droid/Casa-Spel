@@ -75,6 +75,21 @@ def total(txt):
     return int(re.sub(r"\D", "", m.group(1))) if m else 0
 
 
+def _register(txt):
+    """Vägtrafikregistrets uppgifter per annons ur sidans strukturerade data: {annons-id: {co2 (g/km), forbr (l/100 km)}}.
+
+    För laddhybrider är förbrukningen ibland det viktade värdet (t.ex. 1,1) och ibland värdet med tomt batteri (t.ex. 7,2).
+    """
+    ut = {}
+    starts = list(re.finditer(r'"@id":"https://www\.autouncle\.se/se/d/(\d+)[^"]*#product"', txt))
+    for a, b in zip(starts, starts[1:] + [None]):
+        seg = txt[a.end():b.start() if b else a.end() + 4000][:4000]
+        co2 = re.search(r'"emissionsCO2":(\d+)', seg)
+        fc = re.search(r'"fuelConsumption":\{"@type":"QuantitativeValue","value":([\d.]+)', seg)
+        ut[a.group(1)] = {"co2": int(co2.group(1)) if co2 else None, "forbr": float(fc.group(1)) if fc else None}
+    return ut
+
+
 def listings(txt):
     out = []
     starts = [m.start() for m in re.finditer(r'\{"title":"[^"]*","carId":"\d+"', txt)]
@@ -99,6 +114,9 @@ def listings(txt):
                         "drivmedel": spec.get("fuel", ""), "vaxel": spec.get("gear", ""), "reg": spec.get("year", "")})
         except (TypeError, ValueError):
             continue
+    reg = _register(txt)
+    for x in out:
+        x.update(reg.get(x["id"]) or {"co2": None, "forbr": None})
     return [x for x in out if x["pris"] and x["year"]]
 
 

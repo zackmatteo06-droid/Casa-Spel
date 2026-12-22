@@ -108,7 +108,19 @@ def kontrollera(d=None, bara=None):
                 if o.get("e") or o.get("r"):
                     F(i, f"{n}: e och r gäller bara elbilar och laddhybrider")
             if f == "P":
-                num("c", .3, 12); num("e", 8, 40)
+                num("c", .3, 12); num("e", 5, 40); num("elr", 15, 200); num("cs", 3.5, 14); num("g", 5, 250, False)
+                if o.get("r"):
+                    F(i, f"{n}: laddhybridens elräckvidd skrivs i elr, inte r")
+                slut = o.get("to") or m.get("to")
+                if (slut is None or slut >= 2026) and not o.get("g"):
+                    F(i, f"{n}: g (CO2 i g/km från 2026) saknas för en laddhybrid som säljs 2026 eller senare")
+                fore = 0
+                for r in o.get("tid", []):
+                    if not (len(r) in (5, 6) and r[0] > fore and .3 <= r[1] <= 12 and 5 <= r[2] <= 40 and 15 <= r[3] <= 200 and 3.5 <= r[4] <= 14 and r[1] < r[4]):
+                        F(i, f"{n}: raden {r} i tid ska vara [till och med årsmodell, c, e, elr, cs] med stigande årsmodeller")
+                    fore = r[0]
+                if fore and slut and fore >= slut:
+                    F(i, f"{n}: tid går till och med {fore}, men motorn slutade säljas {slut}")
             if f == "E":
                 num("e", 10, 35); num("r", 80, 900)
                 if o.get("c"):

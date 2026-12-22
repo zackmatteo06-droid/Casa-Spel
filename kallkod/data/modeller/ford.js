@@ -3,7 +3,7 @@
   design:2,comf:3,shape:"cross D",
   pro:"Laddhybriden går långt på el och kör bra.",con:"Kort garanti och tappar i värde.",
   pe:"The plug-in hybrid goes far on electricity and drives well.",ce:"Short warranty and loses value.",
-  g:[{k:"Motor",o:[{n:"1.5 EcoBoost 186",to:2024,f:"B",c:6.8,hp:186,acc:9.0},{n:"Hybrid 183 AWD",p:62300,to:2024,f:"H",c:5.6,hp:183,acc:9.1,awd:1},{n:"Laddhybrid 243",p:65000,f:"P",c:2.0,e:14,hp:243,acc:7.3,trunk:411}]},
+  g:[{k:"Motor",o:[{n:"1.5 EcoBoost 186",to:2024,f:"B",c:6.8,hp:186,acc:9.0},{n:"Hybrid 183 AWD",p:62300,to:2024,f:"H",c:5.6,hp:183,acc:9.1,awd:1},{n:"Laddhybrid 243",p:65000,f:"P",c:2.5,e:10.4,elr:66,cs:5.2,g:58,tid:[[2021,1.4,16.8,56,5.4],[2023,1,14.9,64,5.4],[2026,0.9,16.3,68,5.3]],hp:243,acc:7.3,trunk:411}]},
      {k:"Utrustning",o:[{n:"Titanium",to:2025,d:"Navigation, backkamera"},{n:"ST-Line X",p:10500,to:2024,d:"Sportstolar, B&O-ljud, 19-tumsfälg"},{n:"ST-Line X Black Edition",p:56100,y:2025,d:"Sportstolar, B&O-ljud, 19-tumsfälg"}]}]},
  {id:"ford-kuga-2",b:"Ford",n:"Kuga II",t:"SUV",from:2013,to:2019,p:222500,col:"#5a6670",dep:.14,ins:5400,svc:4000,trunk:456,ncap:5,rel:3,war:3,
   design:2.5,comf:3,nedc:1,shape:"cross D",au:"Ford/Kuga",

@@ -78,13 +78,37 @@ Varje modell slutar med `},` och ligger i sitt märkes fil. Raderna får delas u
 | `n` | Namn som det visas, med hästkrafter sist om det inte framgår: `"320d xDrive 190"`. Laddhybrider har ordet `laddhybrid` i namnet |
 | `p` | Pristillägg mot grundmotorn (kan vara negativt). Grundmotorn har inget `p`. Modellens `p` + motorns `p` ska vara motorns listpris |
 | `f` | `B` bensin, `D` diesel, `H` hybrid som inte laddas, `P` laddhybrid, `E` el |
-| `c` | Förbrukning blandad körning, l/100 km (WLTP, eller NEDC om modellen har `nedc:1`). För laddhybrider det officiella viktade värdet. Obs: EU ändrade viktningen 2025–2026, så samma laddhybrid har ett högre officiellt värde som årsmodell 2026 än tidigare (t.ex. VW Tayron eHybrid 0,4 → cirka 1,7). Kalkylatorns påslag (2,5 gånger) gäller värden enligt den äldre viktningen |
-| `e` | Elförbrukning kWh/100 km (elbilar och laddhybrider) |
-| `r` | Räckvidd i km (elbilar, WLTP) |
+| `c` | Förbrukning blandad körning, l/100 km (WLTP, eller NEDC om modellen har `nedc:1`). För laddhybrider det officiella viktade värdet, se Laddhybrider nedan |
+| `e` | Elförbrukning kWh/100 km. För laddhybrider det officiella viktade värdet, se Laddhybrider nedan |
+| `r` | Räckvidd i km (elbilar, WLTP). Laddhybrider har `elr` i stället |
 | `hp`, `acc` | Hästkrafter (systemeffekt) och 0–100 km/h i sekunder |
 | `awd:1` | Fyrhjulsdrift |
 | `y`, `to` | Första och sista årsmodell för motorn, om den inte fanns hela tiden. Varje årsmodell av modellen måste ha minst en motor |
 | `skv` | Källan för priset: `"<år> <modellnamn precis som i Skatteverkets lista>"`. `kontrollera.py` slår upp raden och stoppar bygget om modellens `p` + motorns `p` inte är radens pris. För en motor som slutat säljas medan modellen finns kvar anges två rader, `"2020 X7 xDrive30d \| 2020 X7 xDrive40i"`: motorns `p` ska då vara skillnaden mellan motorn och grundmotorn samma år. Följs inte med till appen |
+
+### Laddhybrider
+
+En laddhybrid har de här fälten utöver de vanliga. Fyll i dem med verktyget, inte för hand:
+
+    python3 verktyg/laddhybrider.py volvo-xc60            # visa värdena och hur de är framtagna
+    python3 verktyg/laddhybrider.py volvo-xc60 --skriv    # skriv in dem i data/modeller/
+
+En ny laddhybrid läggs först in i `MOTORER` (och vid behov `RDW`) i verktyget, med förbränningsmotorns effekt i kW per generation.
+
+| Fält | Betydelse |
+|---|---|
+| `c`, `e` | Officiell viktad förbrukning av bränsle och el för nyaste årsmodellen |
+| `elr` | Elräckvidd i km (WLTP, eller NEDC med `nc:1`) |
+| `cs` | Förbrukning med tomt batteri, l/100 km. Kalkylen bygger på `cs` och `elr`, inte på `c` |
+| `g` | Registrerat CO2-värde (g/km) för bilar från 2026. Avgör om bilen får malus |
+| `tid` | Äldre årsmodeller med andra värden: `[[till och med årsmodell, c, e, elr, cs], …]`. Ett sjätte värde `1` betyder NEDC |
+| `nc:1` | Motorn har bara NEDC-värden |
+| `dp:1` | Laddhybrid med dieselmotor |
+
+- EU ändrade viktningen: samma bil har ett högre `c` och lägre `e` om den registreras från 2026 (viktning 2 200 km i stället för 800 km, förordning 2023/443). Från 2028 gäller 4 260 km för alla nya bilar (2027 för nya typer). Då behövs en rad till i `tid` och ett nytt värde på `UF_NEW` i kalkylatorn.
+- Källa: RDW (nederländska fordonsregistrets öppna data) för `c`, `e`, `elr` och `g`. `cs` kommer ur svenska annonsers registeruppgifter när minst 5 bilar har den (verktyget skriver ut antalet), annars är den uträknad ur `c` och `elr` med EU:s formel.
+- `verktyg/registervarden.py` visar vad svenska annonser har för värden, som jämförelse.
+- Uträknade i stället för registrerade för 2026 (inga registrerade bilar med ny viktning i källan): Jeep Wrangler 4xe och Kia XCeed.
 
 ## Regler för siffrorna
 

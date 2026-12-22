@@ -9,7 +9,7 @@
   design:3.5,comf:3,shape:"wagon C norails",
   pro:"Samma teknik som Golf Sportscombi men billigare.",con:"Hårdare plast och sämre andrahandsvärde än Golf.",
   pe:"Same technology as the Golf Estate but cheaper.",ce:"Harder plastics and weaker resale value than the Golf.",
-  g:[{k:"Motor",o:[{n:"1.5 TSI 115 manuell",f:"B",c:5.6,hp:115,acc:10.6},{n:"1.5 eTSI 115 DSG",p:32000,f:"B",c:5.4,hp:115,acc:10.6},{n:"2.0 TDI 150 DSG",p:100000,f:"D",c:4.6,hp:150,acc:8.9},{n:"e-Hybrid 204",p:135000,f:"P",c:1.0,e:15,hp:204,acc:7.7,trunk:470}]},
+  g:[{k:"Motor",o:[{n:"1.5 TSI 115 manuell",f:"B",c:5.6,hp:115,acc:10.6},{n:"1.5 eTSI 115 DSG",p:32000,f:"B",c:5.4,hp:115,acc:10.6},{n:"2.0 TDI 150 DSG",p:100000,f:"D",c:4.6,hp:150,acc:8.9},{n:"e-Hybrid 204",p:135000,f:"P",c:1.3,e:13.1,elr:129,cs:4.7,g:29,tid:[[2024,1.2,14.9,62,5.9],[2025,0.4,15.9,129,5.4]],hp:204,acc:7.7,trunk:470}]},
      {k:"Utrustning",o:[{n:"Style",d:"Navigation, LED-ljus, 16-tumsfälg"}]}]},
  {id:"seat-ateca",b:"Seat",n:"Ateca",t:"SUV",from:2017,to:2023,p:354900,col:"#6a3232",dep:.14,ins:6000,svc:4000,trunk:510,ncap:5,rel:3.5,war:3,
   design:3,comf:3,shape:"cross C",

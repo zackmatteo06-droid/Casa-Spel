@@ -15,7 +15,7 @@
   design:4,comf:3,luxAdj:0.5,shape:"suv D lux noclad",
   pro:"Stark laddhybrid med premiumkänsla till lägre pris.",con:"Stötig fjädring och ryckig växellåda.",
   pe:"Strong plug-in hybrid with a premium feel at a lower price.",ce:"Firm ride and a jerky gearbox.",
-  g:[{k:"Motor",o:[{n:"e-Skyactiv PHEV 327 AWD",f:"P",c:1.9,e:18,hp:327,acc:5.8,awd:1},{n:"e-Skyactiv D 254 AWD",p:-24000,f:"D",c:5.2,hp:254,acc:7.4,awd:1,y:2023}]},
+  g:[{k:"Motor",o:[{n:"e-Skyactiv PHEV 327 AWD",f:"P",c:3.8,e:14.4,elr:63,cs:7.6,g:86,tid:[[2026,1.5,23,63,7.9]],hp:327,acc:5.8,awd:1},{n:"e-Skyactiv D 254 AWD",p:-24000,f:"D",c:5.2,hp:254,acc:7.4,awd:1,y:2023}]},
      {k:"Utrustning",o:[{n:"Exclusive-Line",d:"Navigation, backkamera"},{n:"Takumi",p:74200,d:"Nappaläder, Bose-ljud, panoramatak"}]}]},
  {id:"mazda-3",b:"Mazda",n:"Mazda3",t:"Halvkombi",from:2019,p:345200,col:"#8b1e2a",dep:.13,ins:7100,svc:3500,trunk:351,ncap:5,rel:4,war:3,
   design:5,comf:3,shape:"hatch C h-2",

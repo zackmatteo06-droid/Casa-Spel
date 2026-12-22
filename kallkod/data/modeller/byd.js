@@ -9,7 +9,7 @@
   design:2,comf:3.5,bq:0.8,bw:[8,20000],shape:"suv D",
   pro:"Lång elräckvidd för en laddhybrid och mycket utrustning.",con:"Kraftig värdeminskning och få verkstäder.",
   pe:"Long electric range for a plug-in hybrid, and lots of equipment.",ce:"Steep depreciation and few workshops.",
-  g:[{k:"Motor",o:[{n:"DM-i laddhybrid 218",f:"P",c:1.8,e:14,hp:218,acc:8.9,trunk:425},{n:"EV 87 kWh",p:25100,f:"E",e:18,hp:218,acc:9.6,r:500},{n:"DM-i laddhybrid 324 AWD",f:"P",c:2.0,e:15,hp:324,acc:5.9,awd:1,trunk:425}]},
+  g:[{k:"Motor",o:[{n:"DM-i laddhybrid 218",f:"P",c:2.2,e:12.1,elr:80,cs:5.2,g:50,tid:[[2026,0.7,16.9,80,5.1]],hp:218,acc:8.9,trunk:425},{n:"EV 87 kWh",p:25100,f:"E",e:18,hp:218,acc:9.6,r:500},{n:"DM-i laddhybrid 324 AWD",f:"P",c:3.2,e:14.3,elr:70,cs:6.7,g:71,tid:[[2025,1,20,70,6.1]],hp:324,acc:5.9,awd:1,trunk:425}]},
      {k:"Utrustning",o:[{n:"Comfort",d:"Glastak, 360-kamera"},{n:"Design",p:30000,d:"Ventilerade säten, head-up-display"}]}]},
  {id:"byd-seal",b:"BYD",n:"Seal",t:"Sedan",from:2023,p:579900,col:"#2d4a6b",dep:.22,ins:11000,svc:2300,trunk:400,ncap:5,rel:3,war:6,
   design:3,comf:3.5,bq:0.8,bw:[8,20000],shape:"fastback D",
