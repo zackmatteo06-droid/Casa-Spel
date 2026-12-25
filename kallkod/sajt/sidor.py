@@ -316,7 +316,7 @@ L_MODEL = {
         "kMonth": lambda y: f"per månad, årsmodell {y}", "kPrice": lambda y: f"pris, årsmodell {y}", "kNew": "nypris från", "kLast": "senaste nypris",
         "kGrade": "prisvärdhetsbetyg", "cta": "Räkna på din egen situation", "ctaAll": lambda t: f"Alla {t}",
         "hCost": "Månadskostnad per årsmodell", "cYear": "Årsmodell", "cVer": "Version i beräkningen", "cPrice": "Pris", "cMonth": "Per månad", "cGrade": "Betyg",
-        "hSplit": lambda y: f"Så fördelas kostnaden för en {y}:a", "dep": "Värdeminskning", "fuelc": "Drivmedel", "svc": "Service och reparationer", "ins": "Försäkring", "tax": "Fordonsskatt",
+        "hSplit": lambda y: f"Så fördelas kostnaden för en {y}:a", "dep": "Värdeminskning", "fuelc": "Drivmedel", "svc": "Service och reparationer", "ins": "Försäkring", "tax": "Skatt och avgift",
         "hUsed": "Begagnatpriser i annonser", "uYear": "Årsmodell", "uPrice": "Medianpris", "uAds": "Annonser", "uMil": "Typiskt miltal",
         "thinNote": "Årsmodeller med varningstriangel har färre än fem annonser att räkna på, så priset är osäkert.", "uNote": lambda src: f"Medianpriset i svenska annonser per årsmodell i oktober 2026 (källa: {src}). Annonspriser är utgångspriser, och slutpriset kan bli lägre.",
         "mil": lambda v: f"{nf(v, 'sv')} mil", "hEng": "Motorer och versioner", "eName": "Motor", "eFuel": "Drivmedel", "eHp": "Effekt", "eAcc": "0–100 km/h",
@@ -335,7 +335,7 @@ L_MODEL = {
         "kMonth": lambda y: f"per month, {y} model", "kPrice": lambda y: f"price, {y} model", "kNew": "new from", "kLast": "last new price",
         "kGrade": "value grade", "cta": "Calculate your own situation", "ctaAll": lambda t: f"All {t}",
         "hCost": "Monthly cost by model year", "cYear": "Model year", "cVer": "Version in the calculation", "cPrice": "Price", "cMonth": "Per month", "cGrade": "Grade",
-        "hSplit": lambda y: f"How the cost splits for a {y} car", "dep": "Depreciation", "fuelc": "Fuel", "svc": "Servicing and repairs", "ins": "Insurance", "tax": "Road tax",
+        "hSplit": lambda y: f"How the cost splits for a {y} car", "dep": "Depreciation", "fuelc": "Fuel", "svc": "Servicing and repairs", "ins": "Insurance", "tax": "Tax and fees",
         "hUsed": "Used prices in ads", "uYear": "Model year", "uPrice": "Median price", "uAds": "Ads", "uMil": "Typical mileage",
         "thinNote": "Model years with a warning triangle have fewer than five ads to go on, so the price is uncertain.", "uNote": lambda src: f"The median price in Swedish ads by model year in October 2026 (source: {src}). Ad prices are asking prices, and the final price may be lower.",
         "mil": lambda v: f"{nf(v * 10, 'en')} km", "hEng": "Engines and versions", "eName": "Engine", "eFuel": "Fuel", "eHp": "Power", "eAcc": "0–100 km/h",
@@ -479,7 +479,7 @@ L_LEASE = {
         "diff": lambda a, b, n: f"{a} mindre per månad, {b} på {n} månader.", "same": "Skillnaden är under 100 kr i månaden.",
         "fee": lambda d: f"Leasingavgift, {d} per år", "fees": "Uppläggnings- och aviavgift", "feesFirst": "Avgifter och förhöjd första hyra",
         "dep": "Värdeminskning", "rent": lambda r: f"Ränta på pengarna, {r} %", "svc": "Service och reparationer", "incl": "ingår",
-        "fuel": "Drivmedel", "ins": "Försäkring", "tax": "Fordonsskatt", "tot": "Totalt per månad", "totN": lambda n: f"Totalt på {n} månader",
+        "fuel": "Drivmedel", "ins": "Försäkring", "tax": "Skatt och avgift", "tot": "Totalt per månad", "totN": lambda n: f"Totalt på {n} månader",
         "offer": lambda c: (f"{c['n']}: {c['v']}, {c['mon']} månader, {dist(c['mil'], 'sv')} per år"
                             + (f", {kr(c['first'], 'sv')} i förhöjd första hyra" if c["first"] else "")
                             + (", service ingår" if c["svc"] else ", service ingår inte") + (", fast avgift." if c["fix"] else ", rörlig avgift som följer räntan.")),
@@ -505,7 +505,7 @@ L_LEASE = {
         "diff": lambda a, b, n: f"{a} less a month, {b} over {n} months.", "same": "The difference is under SEK 100 a month.",
         "fee": lambda d: f"Lease payment, {d} a year", "fees": "Set-up and invoice fees", "feesFirst": "Fees and higher first payment",
         "dep": "Depreciation", "rent": lambda r: f"Interest on the money, {r}%", "svc": "Servicing and repairs", "incl": "included",
-        "fuel": "Fuel", "ins": "Insurance", "tax": "Road tax", "tot": "Total per month", "totN": lambda n: f"Total over {n} months",
+        "fuel": "Fuel", "ins": "Insurance", "tax": "Tax and fees", "tot": "Total per month", "totN": lambda n: f"Total over {n} months",
         "offer": lambda c: (f"{c['n']}: {c['v']}, {c['mon']} months, {dist(c['mil'], 'en')} a year"
                             + (f", {kr(c['first'], 'en')} higher first payment" if c["first"] else "")
                             + (", servicing included" if c["svc"] else ", servicing not included") + (", fixed payment." if c["fix"] else ", variable payment that follows interest rates.")),
